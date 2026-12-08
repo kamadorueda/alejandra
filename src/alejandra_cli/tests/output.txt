@@ -1,7 +1,7 @@
 ===
 args: ["--help"]
 stdout:
-  Alejandra 4.1.0
+  Alejandra 5.0.0
   The Uncompromising Nix Code Formatter
   
   USAGE:
@@ -51,7 +51,7 @@ exit code: Some(0)
 ===
 args: ["--version"]
 stdout:
-  Alejandra 4.1.0
+  Alejandra 5.0.0
 
 exit code: Some(0)
 ===

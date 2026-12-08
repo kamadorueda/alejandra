@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-08
+
+This is a major release because the default style changed:
+about 15% of the files of a sample of nixpkgs format differently
+than with 4.1.0 (see "Changed" and "Fixed").
+Run `alejandra` again on your code, and expect a diff
+in the files that you check with `alejandra --check`.
+
 <!--
 Types of changes
 - Added for new features.
@@ -104,6 +112,7 @@ Types of changes
 - With `indentation = "Tabs"`, an `inherit` source that is a function call
   hangs like the other sources, and a function call, lambda or `with` in
   parentheses or after `=` is laid out as with spaces.
+  Code that uses tabs can change a lot on the first run after upgrading.
   [#367](https://github.com/kamadorueda/alejandra/issues/367)
 
 ### Fixed
@@ -873,7 +882,8 @@ Types of changes
 
 ---
 
-[unreleased]: https://github.com/kamadorueda/alejandra/compare/4.1.0...HEAD
+[unreleased]: https://github.com/kamadorueda/alejandra/compare/5.0.0...HEAD
+[5.0.0]: https://github.com/kamadorueda/alejandra/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/kamadorueda/alejandra/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/kamadorueda/alejandra/compare/3.1.0...4.0.0
 [3.1.0]: https://github.com/kamadorueda/alejandra/compare/3.0.0...3.1.0
