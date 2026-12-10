@@ -4,24 +4,6 @@
 
 <p align="center">
   <a
-    href="https://buildkite.com/kamadorueda/alejandra"
-  >
-    <img
-      alt="CI/CD"
-      src="https://badge.buildkite.com/67d170860f5630bbc776a97fb0be9c88a97c92860c91f77aa0.svg?branch=main"
-    >
-    </img>
-  </a>
-  <a
-    href="https://coveralls.io/github/kamadorueda/alejandra?branch=main"
-  >
-    <img
-      alt="Coverage"
-      src="https://coveralls.io/repos/github/kamadorueda/alejandra/badge.svg?branch=main"
-    >
-    </img>
-  </a>
-  <a
     href="https://github.com/kamadorueda/alejandra/blob/main/UNLICENSE"
   >
     <img
@@ -37,7 +19,22 @@
       src="https://img.shields.io/badge/code%20style-Alejandra-green.svg"
     >
   </a>
-
+  <a
+    href="https://coverage.utilarium.app/"
+  >
+    <img
+      alt="Coverage: Utilarium"
+      src="https://coverage.utilarium.app/api/v1/badge/kamadorueda/alejandra.svg"
+    >
+  </a>
+  <a
+    href="https://alejandra.kamadorueda.com/"
+  >
+    <img
+      alt="try online: Utilarium"
+      src="https://img.shields.io/badge/try%20online-Utilarium-green.svg"
+    >
+  </a>
 </p>
 <p align="center">
   Try it on your browser!

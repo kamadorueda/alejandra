@@ -1,0 +1,7 @@
+# Public age recipients only: the private keys are never in this repository.
+creation_rules:
+  - path_regex: (^|/)[^/]*\.sops\.yaml$
+    key_groups:
+      - age:
+          - age16q23j5ywek78reu9nq94f65e6vl6dx20u56zltawk2jt3ylu4eeq9arlhk
+          - age1zha6xh3sqp56jprxwgjuhs2wclhlgh9n6tcrx9neyw7qgrzwjy5qht5ent

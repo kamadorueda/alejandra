@@ -20,10 +20,32 @@ Otherwise just feel free to contribute anything you want
 
 # Running the checks
 
+`nix flake check` is the verification command.
+It builds every package (which runs the tests of the workspace)
+and checks rustfmt, clippy and that the repository's own .nix files are formatted.
+There is no other CI: run it before you open a pull request.
+
 `nix run .#check` (`scripts/check.sh`) runs rustfmt, clippy, the tests,
 shfmt and shellcheck on the shell scripts
 and checks that the repository's own .nix files are formatted.
 Add `--nixpkgs DIR` to also run `scripts/check-nixpkgs.sh` on a nixpkgs checkout.
+
+`nix run .#check` also covers the wasm crate, the shell scripts,
+and the licenses and advisories (`cargo deny`).
+
+# Coverage
+
+`nix run .#coverage` measures the test coverage with cargo-tarpaulin and uploads it to
+[Utilarium Coverage](https://coverage.utilarium.app/), which feeds the badge of the README.
+The upload needs a token, found in this order:
+
+1. the environment variable `COVERAGE_TOKEN`;
+2. the encrypted file `scripts/coverage-token.sops.yaml` (age, recipients in `.sops.yaml`),
+   when `sops` is installed and the runner has a key that can decrypt it.
+
+Without a token the upload is skipped, and a failed upload never fails the run.
+`nix run .#check` runs the coverage and the upload at its end only when it finds a token,
+so a run by a maintainer updates the badge and a run by anyone else is unchanged.
 
 # Checking against nixpkgs
 
