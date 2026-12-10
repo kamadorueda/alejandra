@@ -6,4 +6,5 @@
 /.idea/
 /front/build
 /front/worktree
+/coverage
 /tarpaulin*

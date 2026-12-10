@@ -37,6 +37,10 @@
         src = ./.;
         cargoLock.lockFile = ./Cargo.lock;
 
+        # Remove the symbol table too: the default only strips debug info,
+        # which leaves the static binaries about 14% bigger.
+        stripAllList = ["bin"];
+
         passthru.tests = {
           version = final.testVersion {package = prev.alejandra;};
         };
@@ -73,12 +77,53 @@
         );
         "default" = builtins.elemAt pkgs 0;
       };
+    extraChecks = host: let
+      pkgs = nixpkgs.${host};
+    in
+      {
+        clippy = pkgs.alejandra.overrideAttrs (old: {
+          pname = "alejandra-clippy";
+          nativeBuildInputs = old.nativeBuildInputs ++ [pkgs.clippy];
+          doCheck = false;
+          buildPhase = ''
+            runHook preBuild
+            cargo clippy --offline --workspace --all-targets -- -D warnings
+            runHook postBuild
+          '';
+          installPhase = "touch $out";
+          passthru = {};
+        });
+        nix-formatted = pkgs.runCommand "alejandra-nix-formatted" {} ''
+          cd ${./.}
+          find . -name '*.nix' \
+            -not -path './src/alejandra/tests/cases/*' \
+            -not -path './src/alejandra_cli/tests/inputs/*' \
+            -not -path './src/alejandra_cli/tests/gitignore/*' \
+            -not -path '*/node_modules/*' \
+            -not -name 'yarn.lock.nix' -print0 \
+            | xargs -0 ${pkgs.alejandra}/bin/alejandra --check --quiet
+          touch $out
+        '';
+      }
+      // pkgs.lib.optionalAttrs (host == "x86_64-linux") {
+        # rustfmt.toml uses unstable options, so this needs the nightly rustfmt
+        rustfmt =
+          pkgs.runCommand "alejandra-rustfmt" {
+            nativeBuildInputs = [fenix."x86_64-linux".latest.rustfmt];
+          } ''
+            cd ${./.}
+            find src -name '*.rs' -print0 | xargs -0 rustfmt --check
+            touch $out
+          '';
+      };
   in rec {
+    # `nix flake check` is the verification command: it builds every package
+    # (which runs the tests of the workspace) and runs the checks below.
     checks."aarch64-darwin" = packages."aarch64-darwin";
-    checks."aarch64-linux" = packages."aarch64-linux";
+    checks."aarch64-linux" = packages."aarch64-linux" // extraChecks "aarch64-linux";
     checks."i686-linux" = packages."i686-linux";
     checks."x86_64-darwin" = packages."x86_64-darwin";
-    checks."x86_64-linux" = packages."x86_64-linux";
+    checks."x86_64-linux" = packages."x86_64-linux" // extraChecks "x86_64-linux";
 
     defaultPackage."aarch64-darwin" = packages."aarch64-darwin"."alejandra-aarch64-apple-darwin";
     defaultPackage."aarch64-linux" = packages."aarch64-linux"."alejandra-aarch64-unknown-linux-gnu";
@@ -150,6 +195,11 @@
         "check" = writeShellApplication {
           name = "check";
           runtimeInputs = [
+            cargo-deny
+            cargo-tarpaulin
+            curl
+            nodejs
+            sops
             fenix."x86_64-linux".latest.rustfmt
             fenix."x86_64-linux".stable.toolchain
             git
@@ -159,6 +209,21 @@
           ];
           text = ''
             exec bash ${./scripts/check.sh} "$@"
+          '';
+        };
+        "coverage" = writeShellApplication {
+          name = "coverage";
+          runtimeInputs = [
+            fenix."x86_64-linux".stable.toolchain
+            cargo-tarpaulin
+            curl
+            git
+            nodejs
+            sops
+            stdenv.cc
+          ];
+          text = ''
+            exec bash ${./scripts/coverage.sh} "$@"
           '';
         };
         "build-wasm" = writeShellApplication {

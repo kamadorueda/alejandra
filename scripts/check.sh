@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs the quality checks of CI locally: rustfmt, clippy, the tests,
-# shfmt and shellcheck on the shell scripts
+# Runs the quality checks of the repository: rustfmt, clippy, the tests,
+# cargo deny, shfmt and shellcheck on the shell scripts
 # and the formatting of the repository's own .nix files.
+# With a coverage token (scripts/coverage.sh) it also uploads the test coverage.
 # Stops at the first failure. Run it with `nix run .#check`.
 set -euo pipefail
 
@@ -45,6 +46,10 @@ step tests
 cargo test --workspace
 cargo test --manifest-path src/alejandra_wasm/Cargo.toml
 
+step "licenses and advisories"
+cargo deny check
+cargo deny --manifest-path src/alejandra_wasm/Cargo.toml check
+
 step "shell scripts"
 git ls-files -z '*.sh' | xargs -0 shfmt -bn -ci -sr -i 2 -s -d
 git ls-files -z '*.sh' | xargs -0 shellcheck
@@ -55,11 +60,17 @@ git ls-files -z '*.nix' \
   ':!:src/alejandra/tests/cases/' \
   ':!:src/alejandra_cli/tests/inputs/' \
   ':!:src/alejandra_cli/tests/gitignore/' \
+  ':!:integrations/vscode/yarn.lock.nix' \
   | xargs -0 "$bin" --check --quiet
 
 if [ -n "$nixpkgs" ]; then
   step nixpkgs
   scripts/check-nixpkgs.sh --formatter "$bin" --nixpkgs "$nixpkgs"
 fi
+
+# Best effort: the coverage is measured and uploaded only on runners that
+# have a token (see scripts/coverage.sh), and it never fails the checks.
+step coverage
+scripts/coverage.sh --if-token || echo "coverage failed, ignoring"
 
 echo "+++ all checks passed"
