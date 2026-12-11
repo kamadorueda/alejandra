@@ -8,7 +8,9 @@ What other static analysis fits Alejandra?
 ## Short answer
 
 Yes, in a small and safe form.
-Add a separate `alejandra lint` command with about 10 rules.
+Add a separate `alejandra lint` command with a few rules.
+Each rule must flag a real issue at least 95% of the time (Kevin's rule, see
+"Quality rule").
 Keep the formatter unchanged.
 Do not copy the whole of statix, deadnix and nixpkgs-lint.
 
@@ -59,6 +61,9 @@ and the release date of deadnix. Check them before copying any names.
 
 ## What static analysis fits Alejandra
 
+This is the full list of what is possible. Only the rules in the table of
+"Quality rule" ship. Many rules below are cut by the 95% rule.
+
 Tier A. Syntax only, no scope needed. Safe to fix automatically.
 
 - Useless parentheses: `(foo)` as an attribute value or list item.
@@ -106,6 +111,64 @@ Tier E. Formatter-adjacent. Cheap and in the spirit of Alejandra.
 - "This file would change" is the existing `--check`.
 - Report a comment that the formatter cannot keep in place.
 
+## Quality rule: at least 95% confidence (Kevin, 2026-12-11)
+
+Kevin's rule: a rule ships only if it flags a real issue at least 95% of the time.
+Fewer rules that add value are better than many rules that add noise.
+
+A "real issue" means: a maintainer of the code would accept the fix.
+A style opinion is not a real issue.
+
+### How we measure
+
+1. Run the rule on a large corpus: nixpkgs master, the NixOS modules,
+   and 20 popular flake repositories.
+2. Collect every hit. If there are more than 200 hits, take a random sample of 200.
+3. Label each hit by hand as "real issue" or "false positive".
+4. Ship the rule only if at most 2 of 200 hits are false positives.
+   (This gives a 95% statistical lower bound of about 95%.)
+   With fewer than 200 hits, a rule ships only if all hits are real.
+5. Two rules have free ground truth. Nixpkgs evaluates, so "undefined variable"
+   and "duplicate attribute" must give zero hits on valid nixpkgs files.
+   Any hit there is a false positive.
+6. Keep the corpus run in CI as a regression test. A new false positive blocks the release.
+7. Autofix is a second gate. After a fix, parse again. The fix must keep the tree
+   equal except for the planned change.
+
+The confidence numbers below are my estimates before any measurement.
+They only choose what to try first. The measurement decides.
+
+### Rules: decision for each
+
+| Rule | Estimate | Decision | Why |
+|---|---|---|---|
+| unused-let-binding (also unused inherit name) | 99% | Ship candidate | Lexical scope is exact. A name that nothing reads is dead code. Skip names that start with `_`. |
+| unused-lambda-argument and pattern name | 96% | Ship candidate, measure first | Real dead code. Risk: a module argument kept on purpose for documentation. Skip `_` names and the `...` pattern. |
+| undefined-variable | 98% | Ship candidate | Inside a `with`, the name may come from the `with`, so skip. Risk: the built-in names list. Zero hits on nixpkgs is the test. |
+| duplicate-attribute | 99% | Ship candidate | Nix refuses it, except for two nested sets (`a.b = 1; a.c = 2;`) which merge. The rule must model that. |
+| empty-let-in (`let in x`) | 99% | Ship candidate | Never intended. Rare. |
+| empty-inherit (`inherit;`) | 99% | Ship candidate | Never intended. Rare. |
+| unquoted-uri (`http://x` without quotes) | 97% | Ship candidate | Deprecated syntax. Needs the corpus to check false parses. |
+| legacy-let (`let { body = ...; }`) | 99% | Ship candidate | Deprecated syntax. Rare. |
+| deprecated-to-path (`builtins.toPath`) | 99% | Ship candidate | Deprecated builtin. Rare. |
+| unused-with | 90% | Measure first, probably cut | A `with` is unused only if the body has no free names. Easy to get wrong with builtins. |
+| unused-rec | 90% | Measure first, probably cut | Many people keep `rec` for the next edit. |
+| bool-comparison (`x == true`) | 90% | Cut | `x == true` and `x` differ when `x` is not a bool. The fix is not safe. |
+| manual-inherit (`a = a;`) | 95% real, low value | Cut | A style opinion. Nobody asked for the fix. |
+| useless-parens | 90% | Cut | Parentheses are often kept on purpose for reading. Pure noise risk. |
+| eta-reduction (`x: f x`) | 80% | Cut | It changes strictness and error messages. |
+| collapsible-let-in | 80% | Cut | Style only. |
+| shadowing, `with` hides names | 70% | Cut | An opinion, many hits. |
+| Tier C and all nixpkgs rules | n/a | Not now | Kevin: no nixpkgs specifics for now. |
+
+Result: 9 ship candidates, and 2 more that need a measurement.
+Most hits will come from the three unused-name rules.
+The other rules are rare, but each hit is almost always right.
+
+A rule that fails the measurement is deleted, not kept behind a flag.
+No severity levels and no configuration. A pragma `# alejandra: ignore <rule>`
+is the only knob.
+
 ## Options
 
 ### A. Stay a formatter
@@ -120,7 +183,8 @@ Scope:
 
 - New crate `alejandra_lint` and a new command `alejandra lint`.
   The formatter crate and its semver stay unchanged.
-- Scope analysis engine (Tier B), about 10 rules from Tier A and Tier B.
+- Scope analysis engine, and the 9 ship candidates of the table in "Quality rule".
+  Tier lists above show what is possible. The table shows what ships.
 - No configuration, as for the formatter. Allow one line pragma
   `# alejandra: ignore <rule>` to silence a rule.
 - Output: human text, JSON, and the GitHub Actions error format.
@@ -136,11 +200,11 @@ Effort (agent days, one agent at a time):
 | Part | Days |
 |---|---|
 | Scope analysis engine and tests | 3 to 4 |
-| 10 rules with fixes, 0.3 each | 3 |
+| 9 rules with fixes, 0.3 each | 2.5 |
 | CLI, JSON and GitHub output, pragma | 1.5 |
-| Corpus test on all of nixpkgs: no false positive, no crash, fix keeps a parse | 2 |
+| Corpus run, labeling 200 hits per rule, CI regression test, fix keeps a parse | 3 |
 | Docs, playground, VS Code and pre-commit hook updates | 1.5 |
-| Total | 11 to 12 |
+| Total | 12 to 13 |
 
 Risks:
 
@@ -170,12 +234,12 @@ All of statix, deadnix, and some nixpkgs rules (Tier A, B, C).
 
 Option B, in two steps:
 
-1. Step 1 (3 days): scope engine, 3 rules (unused binding, useless parentheses,
+1. Step 1 (3 days): scope engine, 3 rules (unused binding, undefined variable,
    empty let-in), `alejandra lint` with text output. Run on nixpkgs.
    Show Kevin the false positive count.
-2. Step 2 (8 days): the other rules, fixes, JSON and GitHub output, playground.
+2. Step 2 (9 to 10 days): the other rules, fixes, JSON and GitHub output, playground.
 
-Stop after step 1 if the nixpkgs corpus shows too many false positives.
+Stop after step 1 if the nixpkgs corpus shows more than 2 false positives in 200 hits per rule.
 
 ## Questions for Kevin
 
