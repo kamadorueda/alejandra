@@ -23,6 +23,14 @@ alejandra_cli = { path = "src/alejandra_cli" }
 [profile.release]
 lto = true
 
+# The HTTP and TLS crates of the usage count: size over speed.
+[profile.release.package.ureq]
+opt-level = "s"
+[profile.release.package.rustls]
+opt-level = "s"
+[profile.release.package.ring]
+opt-level = "s"
+
 [profile.dev]
 opt-level = 2
 
