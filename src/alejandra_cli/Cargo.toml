@@ -38,7 +38,7 @@ edition = "2021"
 license = "Unlicense"
 name = "alejandra_cli"
 repository = "https://github.com/kamadorueda/alejandra"
-rust-version = "1.85"
+rust-version = "1.88"
 version = "5.0.0"
 
 [dev-dependencies]
