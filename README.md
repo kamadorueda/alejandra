@@ -76,7 +76,7 @@
   who have used [Nix](https://nixos.org) at scale
   for several years,
   producing a very **well-grounded** [**style guide**](./STYLE.md).
-  For everything else, some pieces of the style are [configurable](#experimental-configuration-options).
+  For everything else, some pieces of the style are [configurable](#configuration-options).
 
 - ✔️ **Transparent**
 
@@ -202,13 +202,15 @@ $ alejandra --help
 $ brew install alejandra
 ```
 
-## (experimental) Configuration Options
+## Configuration Options
 
 You can configure Alejandra through a file named `alejandra.toml`.
 This file will be automatically detected if found in the same directory
 where Alejandra is being run from,
 or you can tell Alejandra to use a different location by using the
-`--experimental-config ./path/to/alejandra.toml` flag in the CLI.
+`--config ./path/to/alejandra.toml` flag
+or the `ALEJANDRA_CONFIG` environment variable in the CLI.
+`--experimental-config` still works as a deprecated alias of `--config`.
 
 You can find a full configuration file and the supported options here: [alejandra.toml](./alejandra.toml).
 
@@ -238,11 +240,17 @@ Our public API consists of:
 - The formatting rules (a.k.a. the style).
 - The CLI tool (`$ alejandra`),
   command line flags,
+  environment variables,
   positional arguments,
   exit codes,
   and stdout.
+- The configuration file (`alejandra.toml`),
+  its keys and their values.
+- The Rust API of the `alejandra` crate.
 
-With the exception of those explicitly marked as "experimental".
+Nothing is "experimental" any more.
+A deprecated item keeps working for at least one major version
+before a major release removes it.
 
 ## Changelog
 

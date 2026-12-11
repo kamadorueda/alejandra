@@ -132,7 +132,7 @@ const CASES: &[TestCase] = &[
         args:  &[
             "--check",
             "tests/inputs/unchanged.nix",
-            "--experimental-config",
+            "--config",
             "../../alejandra.toml",
             "--threads",
             "1",
@@ -143,7 +143,7 @@ const CASES: &[TestCase] = &[
         args:  &[
             "--check",
             "tests/inputs/unchanged.nix",
-            "--experimental-config",
+            "--config",
             "tests/configs/empty_config.toml",
             "-t",
             "1",
@@ -154,8 +154,18 @@ const CASES: &[TestCase] = &[
         args:  &[
             "--check",
             "tests/inputs/unchanged.nix",
-            "--experimental-config",
+            "--config",
             "tests/configs/wrong_key.toml",
+        ],
+        stdin: None,
+    },
+    // Deprecated alias of --config
+    TestCase {
+        args:  &[
+            "--check",
+            "tests/inputs/unchanged.nix",
+            "--experimental-config",
+            "tests/configs/empty_config.toml",
         ],
         stdin: None,
     },

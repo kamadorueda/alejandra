@@ -12,35 +12,23 @@ stdout:
                       to format stdin
   
   OPTIONS:
-      -c, --check
-              Check if the input is already formatted and disable writing in-place
-              the modified content
-  
-      -e, --exclude <EXCLUDE>
-              Files or directories to exclude from formatting
-  
-          --experimental-config <EXPERIMENTAL_CONFIG>
-              [Experimental] Path to a config file. If not provided, it'll default
-              to `alejandra.toml` in the current directory. If not found, it'll
-              use the default style
-  
-      -h, --help
-              Print help information
-  
-          --no-gitignore
-              Also format the files that .gitignore files ignore. By default they
-              are skipped, unless named directly
-  
-      -q, --quiet
-              Use once to hide informational messages, twice to hide error
-              messages
-  
-      -t, --threads <THREADS>
-              Number of formatting threads to spawn. Defaults to the number of
-              physical CPUs [env: ALEJANDRA_THREADS=1]
-  
-      -V, --version
-              Print version information
+      -c, --check                Check if the input is already formatted and
+                                 disable writing in-place the modified content
+          --config <CONFIG>      Path to a config file. If not provided, it'll
+                                 default to `alejandra.toml` in the current
+                                 directory. If not found, it'll use the default
+                                 style [env: ALEJANDRA_CONFIG=]
+      -e, --exclude <EXCLUDE>    Files or directories to exclude from formatting
+      -h, --help                 Print help information
+          --no-gitignore         Also format the files that .gitignore files
+                                 ignore. By default they are skipped, unless named
+                                 directly
+      -q, --quiet                Use once to hide informational messages, twice to
+                                 hide error messages
+      -t, --threads <THREADS>    Number of formatting threads to spawn. Defaults
+                                 to the number of physical CPUs [env:
+                                 ALEJANDRA_THREADS=1]
+      -V, --version              Print version information
   
   Alejandra will exit with status code:
     1, if any error occurs.
@@ -414,7 +402,7 @@ exit code: Some(1)
 args: ["--check", "tests/inputs/error.nix", "-qq"]
 exit code: Some(1)
 ===
-args: ["--check", "tests/inputs/unchanged.nix", "--experimental-config", "../../alejandra.toml", "--threads", "1"]
+args: ["--check", "tests/inputs/unchanged.nix", "--config", "../../alejandra.toml", "--threads", "1"]
 stderr:
   Using config from: ../../alejandra.toml
   Checking style in 1 file using 1 thread.
@@ -425,7 +413,7 @@ stderr:
 
 exit code: Some(0)
 ===
-args: ["--check", "tests/inputs/unchanged.nix", "--experimental-config", "tests/configs/empty_config.toml", "-t", "1"]
+args: ["--check", "tests/inputs/unchanged.nix", "--config", "tests/configs/empty_config.toml", "-t", "1"]
 stderr:
   Using config from: tests/configs/empty_config.toml
   Checking style in 1 file using 1 thread.
@@ -436,7 +424,7 @@ stderr:
 
 exit code: Some(0)
 ===
-args: ["--check", "tests/inputs/unchanged.nix", "--experimental-config", "tests/configs/wrong_key.toml"]
+args: ["--check", "tests/inputs/unchanged.nix", "--config", "tests/configs/wrong_key.toml"]
 stderr:
   Using config from: tests/configs/wrong_key.toml
   Errors found in config: TOML parse error at line 1, column 1
@@ -447,3 +435,15 @@ stderr:
   
 
 exit code: Some(1)
+===
+args: ["--check", "tests/inputs/unchanged.nix", "--experimental-config", "tests/configs/empty_config.toml"]
+stderr:
+  Warning: --experimental-config is deprecated, use --config.
+  Using config from: tests/configs/empty_config.toml
+  Checking style in 1 file using 1 thread.
+  
+  
+  Congratulations! Your code complies with the Alejandra style.
+  
+
+exit code: Some(0)
