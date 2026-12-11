@@ -6,16 +6,21 @@
 //! no file names, no code, no user name, no host name, no identifier, and no
 //! state is kept on disk.
 //!
-//! The send never delays or fails a run: it starts the system `curl` in a
-//! detached process with short timeouts, ignores every error, and never
-//! retries. It sends nothing inside a Nix build, in CI, when `--help` or
+//! The send never fails a run and adds at most `MAX_WAIT` to it: a thread
+//! posts the count with `ureq` (rustls), the run waits for it at most
+//! `MAX_WAIT`, then ends anyway. Every error is ignored and nothing is
+//! retried. It sends nothing inside a Nix build, in CI, when `--help` or
 //! `--version` is used, when a run fails, or when stdin is formatted (editors
 //! do that on every save).
 //!
 //! Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
 
-use std::process::Command;
-use std::process::Stdio;
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+/// The longest a finished run waits for the count to be sent.
+const MAX_WAIT: Duration = Duration::from_millis(400);
 
 const ENDPOINT: &str = "https://alejandra.kamadorueda.com/api/cli";
 
@@ -77,36 +82,38 @@ fn body(job: Job, files: usize) -> String {
     )
 }
 
-fn command(job: Job, files: usize) -> Command {
-    let mut command = Command::new("curl");
-    command
-        .args([
-            "--silent",
-            "--max-time",
-            "3",
-            "--connect-timeout",
-            "2",
-            "--request",
-            "POST",
-            "--header",
-            "content-type: application/json",
-            "--data",
-            &body(job, files),
-            ENDPOINT,
-        ])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    command
+/// Posts the count. Every error is ignored.
+fn post(body: &str) {
+    let config = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(2)))
+        .http_status_as_error(false)
+        .build();
+    let agent: ureq::Agent = config.into();
+    drop(
+        agent
+            .post(ENDPOINT)
+            .header("content-type", "application/json")
+            .send(body),
+    );
 }
 
-/// Counts one finished run. Never blocks, never fails, never retries.
+/// Counts one finished run. Never fails, never retries, and waits at most
+/// `MAX_WAIT` (a slow or missing network ends the wait, not the run).
 pub fn job_done(job: Job, files: usize) {
     if files == 0 || !allowed(&|name| std::env::var(name).ok()) {
         return;
     }
-    // The child is left running on its own: dropping it does not wait.
-    drop(command(job, files).spawn());
+    let body = body(job, files);
+    let (done, wait) = mpsc::channel();
+    let spawned = thread::Builder::new().name("telemetry".into()).spawn(
+        move || {
+            post(&body);
+            let _ = done.send(());
+        },
+    );
+    if spawned.is_ok() {
+        let _ = wait.recv_timeout(MAX_WAIT);
+    }
 }
 
 #[cfg(test)]
@@ -156,12 +163,4 @@ mod tests {
         assert_eq!(json.matches(':').count(), 4);
     }
 
-    #[test]
-    fn command_has_timeouts_and_discards_output() {
-        let command = command(Job::Format, 1);
-        let args: Vec<_> =
-            command.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
-        assert!(args.contains(&"--max-time".to_string()));
-        assert_eq!(args.last().map(String::as_str), Some(ENDPOINT));
-    }
 }
