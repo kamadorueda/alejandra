@@ -10,6 +10,7 @@ use futures::stream::FuturesUnordered;
 use futures::task::SpawnExt;
 
 use crate::ads::random_ad;
+use crate::telemetry;
 use crate::verbosity::Verbosity;
 
 /// The Uncompromising Nix Code Formatter.
@@ -21,7 +22,16 @@ use crate::verbosity::Verbosity;
         "Alejandra will exit with status code:\n",
         "  1, if any error occurs.\n",
         "  2, if --check was used and any file requires formatting.\n",
-        "  0, otherwise.",
+        "  0, otherwise.\n",
+        "\n",
+        "Anonymous usage count:\n",
+        "Alejandra sends one anonymous count when a run finishes: the job\n",
+        "(format or check), the Alejandra version, your OS family, and how\n",
+        "many files were processed. It never sends file names, paths, code,\n",
+        "your user name, hostname or any identifier, and it stores no IP\n",
+        "address. It sends nothing inside a Nix build, in CI, or when the\n",
+        "network is down, and it never slows or fails a run. Turn it off with\n",
+        "ALEJANDRA_NO_TELEMETRY=1 or DO_NOT_TRACK=1.",
     ),
     term_width = 80,
     version,
@@ -206,6 +216,14 @@ pub fn main() -> ! {
         }
 
         std::process::exit(1);
+    }
+
+    // One anonymous count per finished run; stdin runs (editors) send none.
+    if !matches!(&include[..], &[] | &["-"]) {
+        telemetry::job_done(
+            if in_place { telemetry::Job::Format } else { telemetry::Job::Check },
+            formatted_paths.len(),
+        );
     }
 
     let changed = formatted_paths

@@ -212,6 +212,12 @@ or you can tell Alejandra to use a different location by using the
 
 You can find a full configuration file and the supported options here: [alejandra.toml](./alejandra.toml).
 
+## Privacy
+
+Alejandra sends one anonymous count when a run finishes: the job (format or check), the Alejandra version, your OS family, and how many files were processed. It never sends file names, paths, code, your user name, hostname or any identifier, and it stores no IP address. It sends nothing inside a Nix build, in CI, or when the network is down, and it never slows or fails a run. Turn it off with ALEJANDRA_NO_TELEMETRY=1 or DO_NOT_TRACK=1.
+
+The count is sent by the system `curl` in a detached process with a short timeout, once per run, with no retry. Formatting stdin (editor integrations) sends nothing. The same text is at <https://alejandra.kamadorueda.com/privacy/#cli>.
+
 ## Cool libraries
 
 - [NixEL](https://github.com/kamadorueda/nixel)
