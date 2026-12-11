@@ -20,7 +20,7 @@
     >
   </a>
   <a
-    href="https://coverage.utilarium.app/"
+    href="https://coverage.utilarium.app/p/kamadorueda/alejandra/"
   >
     <img
       alt="Coverage: Utilarium"
