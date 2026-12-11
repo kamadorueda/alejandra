@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `builtins.toPath`. It has `--fix`, `--format text|json|github`
   and the pragma `# alejandra: ignore rule-name`.
   Every rule is a real problem at least 95% of the time. See [LINT.md](./LINT.md).
+- `alejandra lint`: security rules for fetchers: `fetch-fake-hash`
+  (`lib.fakeHash`, `""` or all zeros as the hash of `fetchurl`, `fetchzip`,
+  `fetchFromGitHub`, ...), `fetch-weak-hash` (md5 or sha1),
+  `fetch-no-hash` (`builtins.fetchurl` and `fetchTarball` without `sha256`)
+  and `fetch-git-no-rev` (`builtins.fetchGit` of a remote without `rev`).
+- `alejandra lint --format sarif`: SARIF 2.1.0 output, for GitHub code scanning.
 
 ## [5.0.0] - 2026-12-08
 

@@ -7,6 +7,7 @@ alejandra lint .                 # Look for problems
 alejandra lint --fix .           # Fix the ones that have a fix
 alejandra lint --format github . # Annotations for GitHub Actions
 alejandra lint --format json .   # For other tools
+alejandra lint --format sarif .  # SARIF 2.1.0, for GitHub code scanning
 alejandra lint --list-rules
 ```
 
@@ -132,6 +133,65 @@ Has a fix: it puts the URL in a string.
 
 `builtins.toPath`. The Nix manual says it is deprecated. No fix.
 
+### Security rules
+
+These rules look at downloads (fetchers). They do not evaluate Nix, so they
+only see what is written in the code: a hash that is a variable is never
+reported. `alejandra lint` finds patterns, it is not a security audit.
+The fetchers are `fetchurl`, `fetchzip`, `fetchgit`, `fetchhg`, `fetchsvn`,
+`fetchpatch`, `fetchpatch2`, `fetchFromGitHub`, `fetchFromGitLab`,
+`fetchFromGitea`, `fetchFromBitbucket`, `fetchFromSourcehut`,
+`fetchFromGitiles`, `fetchTarball` and `fetchGit`, called with a set that is
+written in the code (`fetchurl { ... }`, `pkgs.fetchurl { ... }`).
+They use names of nixpkgs, so these rules are the only ones that do.
+None has a fix.
+
+### `fetch-fake-hash`
+
+The `hash`, `sha256`, `sha512`, `sha1`, `md5` or `outputHash` of a fetcher is a
+placeholder: `lib.fakeHash`, `lib.fakeSha256` (and `fakeSha512`, `fakeSha1`,
+`fakeMd5`), `""`, or a hash that is all zeros (`"0000..."`, `"sha256-AAAA...="`).
+The download is not pinned (and the build fails until someone puts the real hash).
+
+```nix
+fetchFromGitHub {
+  owner = "o";
+  repo = "r";
+  rev = "v1";
+  hash = lib.fakeHash; # fetch-fake-hash
+}
+```
+
+### `fetch-weak-hash`
+
+A fetcher that is pinned with `md5` or `sha1`: `md5 = "..."`, `sha1 = "..."`,
+`hash = "md5-..."` or `hash = "sha1-..."`. Collisions are practical for these,
+so they do not protect against an upstream that changes the file.
+Use `sha256` or `sha512`. An empty `md5 = ""` is `fetch-fake-hash`.
+
+### `fetch-no-hash`
+
+`builtins.fetchurl` or `builtins.fetchTarball` (or `fetchTarball` alone, when
+the file does not define that name) called with a string, or with a set that
+has no `sha256`. The download is not checked, and what you get changes when
+the upstream changes. A call where the argument is a variable or `a // b` is
+not reported. `fetchurl` alone is the function of nixpkgs, not the builtin, and
+is not reported.
+
+### `fetch-git-no-rev`
+
+`builtins.fetchGit` (or `fetchGit` alone, when the file does not define that
+name) of a remote repository (`url` is a string that is not a path, a `file:`
+URL or a name that uses `${}`) without `rev`. Nix takes whatever the remote has at
+that moment. A call with a variable as argument is not reported.
+
+### Security rules that were not added
+
+- A fetcher with an `http://` URL (`fetch-insecure-url`). In nixpkgs it found
+  116 places. They all have a hash, so a changed file is rejected, and most of
+  them are old sites where `https` may not exist. Alejandra cannot know that, so
+  most results would not be worth a patch, and the rule was removed.
+
 ## Silencing a rule
 
 Write `# alejandra: ignore rule-name` on the line before the problem,
@@ -180,6 +240,10 @@ we changed the rule so that it is not reported.
 In the last round (200 results each, read by two readers),
 `unused-argument` had 197 or 198 real problems and `unused-binding` had about 195.
 We then removed the kinds of false result that we found (debug helpers, arguments with a default).
+The security rules find nothing in nixpkgs, apart from one
+`fetchTarball` without `sha256` (`pkgs/development/rocq-modules/mathcomp-word`),
+because its CI refuses those patterns, so they are tested with small examples
+only (`src/alejandra_lint/tests/rules.rs`).
 Known limits: files that use `scopedImport` can show false `undefined-variable` results,
 and boilerplate that a tool writes without a header comment can show unused names.
 Use `# alejandra: ignore rule-name` for those.

@@ -261,3 +261,155 @@ fn fix_never_breaks_code() {
         assert_eq!(fix(&out).unwrap().0, out);
     }
 }
+
+#[test]
+fn fetch_fake_hash() {
+    for hash in [
+        "lib.fakeHash",
+        "pkgs.lib.fakeSha256",
+        "fakeSha512",
+        "\"\"",
+        "\"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"",
+        "\"0000000000000000000000000000000000000000000000000000000000000000\"",
+        "\"0000000000000000000000000000000000000000000000000000\"",
+    ] {
+        for attribute in ["hash", "sha256", "sha512"] {
+            for fetcher in
+                ["fetchurl", "pkgs.fetchzip", "fetchFromGitHub", "fetchgit"]
+            {
+                let source = format!(
+                    "{{ fetchurl, pkgs, fetchzip, fetchFromGitHub, fetchgit, \
+                     lib, fakeSha512 }}: {fetcher} {{ url = \"u\"; \
+                     {attribute} = {hash}; }}"
+                );
+                let found: Vec<_> = rules(&source)
+                    .into_iter()
+                    .filter(|rule| *rule == "fetch-fake-hash")
+                    .collect();
+                assert_eq!(found, ["fetch-fake-hash"], "in: {source}");
+            }
+        }
+    }
+    // a real hash, a computed value, other functions, other attributes
+    none(
+        "{ fetchurl }: fetchurl { url = \"u\"; hash = \
+         \"sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\"; }",
+    );
+    none("{ fetchurl, h }: fetchurl { url = \"u\"; hash = h; }");
+    none("{ fetchurl, h }: fetchurl { url = \"u\"; hash = \"${h}\"; }");
+    none("{ fetchurl }: fetchurl { url = \"u\"; name = \"\"; }");
+    none("{ mk }: mk { hash = \"\"; }");
+    none("{ lib }: { hash = lib.fakeHash; }");
+    none("{ fetchurl }: fetchurl { url = \"u\"; rev = \"\"; }");
+}
+
+#[test]
+fn fetch_weak_hash() {
+    assert_eq!(
+        rules(
+            "{ fetchurl }: fetchurl { url = \"u\"; md5 = \
+             \"d41d8cd98f00b204e9800998ecf8427e\"; }"
+        ),
+        ["fetch-weak-hash"]
+    );
+    assert_eq!(
+        rules(
+            "{ fetchzip }: fetchzip { url = \"u\"; sha1 = \
+             \"da39a3ee5e6b4b0d3255bfef95601890afd80709\"; }"
+        ),
+        ["fetch-weak-hash"]
+    );
+    assert_eq!(
+        rules(
+            "{ fetchurl }: fetchurl { url = \"u\"; hash = \
+             \"md5-1B2M2Y8AsgTpgAmY7PhCfg==\"; }"
+        ),
+        ["fetch-weak-hash"]
+    );
+    assert_eq!(
+        rules(
+            "{ fetchurl }: fetchurl { url = \"u\"; hash = \
+             \"sha1-2jmj7l5rSw0yVb/vlWAYkK/YBwk=\"; }"
+        ),
+        ["fetch-weak-hash"]
+    );
+    // strong hashes, an empty md5 (a placeholder, reported by another rule)
+    none(
+        "{ fetchurl }: fetchurl { url = \"u\"; sha256 = \
+         \"1b2m2y8asgtpgamy7phcfg\"; }",
+    );
+    none("{ fetchurl }: fetchurl { url = \"u\"; hash = \"sha512-abc\"; }");
+    assert_eq!(rules("{ fetchurl }: fetchurl { url = \"u\"; md5 = \"\"; }"), [
+        "fetch-fake-hash"
+    ]);
+    // not a fetcher
+    none("{ mk }: mk { md5 = \"d41d8cd98f00b204e9800998ecf8427e\"; }");
+    none("{ md5 }: md5 { name = \"x\"; }");
+}
+
+#[test]
+fn fetch_no_hash() {
+    assert_eq!(rules("builtins.fetchTarball \"https://x/y.tar.gz\""), [
+        "fetch-no-hash"
+    ]);
+    assert_eq!(
+        rules("builtins.fetchTarball { url = \"https://x/y.tar.gz\"; }"),
+        ["fetch-no-hash"]
+    );
+    assert_eq!(rules("import (fetchTarball \"https://x/y.tar.gz\")"), [
+        "fetch-no-hash"
+    ]);
+    assert_eq!(rules("builtins.fetchurl { url = \"https://x/y\"; }"), [
+        "fetch-no-hash"
+    ]);
+    assert_eq!(rules("builtins.fetchurl \"https://x/y\""), ["fetch-no-hash"]);
+    // pinned
+    none("builtins.fetchTarball { url = \"https://x\"; sha256 = \"abc\"; }");
+    none("builtins.fetchurl { url = \"https://x\"; sha256 = \"abc\"; }");
+    none(
+        "{ sha256 }: builtins.fetchTarball { url = \"https://x\"; inherit \
+         sha256; }",
+    );
+    // the argument is not visible
+    none("{ args }: builtins.fetchTarball args");
+    none("{ url }: builtins.fetchurl url");
+    none("{ a }: builtins.fetchTarball ({ url = \"u\"; } // a)");
+    // the name is not the builtin: `fetchurl` is the nixpkgs function,
+    // `fetchTarball` can be defined by the file
+    none("{ fetchurl }: fetchurl \"https://x/y\"");
+    none("{ fetchTarball }: fetchTarball { url = \"https://x\"; }");
+    none("let fetchTarball = x: x; in fetchTarball \"https://x\"");
+    none("{ pkgs }: pkgs.fetchTarball \"https://x\"");
+}
+
+#[test]
+fn fetch_git_no_rev() {
+    assert_eq!(
+        rules(
+            "builtins.fetchGit { url = \"https://x/r.git\"; ref = \"main\"; }"
+        ),
+        ["fetch-git-no-rev"]
+    );
+    assert_eq!(rules("builtins.fetchGit \"https://x/r.git\""), [
+        "fetch-git-no-rev"
+    ]);
+    assert_eq!(rules("fetchGit { url = \"git@x:r.git\"; }"), [
+        "fetch-git-no-rev"
+    ]);
+    // pinned
+    none("builtins.fetchGit { url = \"https://x/r.git\"; rev = \"abc\"; }");
+    none(
+        "{ rev }: builtins.fetchGit { url = \"https://x/r.git\"; inherit rev; \
+         }",
+    );
+    // local repositories, paths
+    none("builtins.fetchGit ./.");
+    none("builtins.fetchGit { url = ./.; }");
+    none("builtins.fetchGit { url = \"/home/me/repo\"; }");
+    none("builtins.fetchGit { url = \"file:///home/me/repo\"; }");
+    // not visible
+    none("{ args }: builtins.fetchGit args");
+    none("{ u }: builtins.fetchGit { url = u; }");
+    none("{ u }: builtins.fetchGit { url = \"${u}\"; }");
+    none("{ fetchGit }: fetchGit { url = \"https://x\"; }");
+}
