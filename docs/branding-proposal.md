@@ -153,10 +153,8 @@ Recommendations:
   convention and removes a reason for complaints.
 - Skip the event when a CI variable is set? No: CI counts are useful, so
   keep it on, but say so in the text. This is a product choice for Kevin.
-- Print a one-time notice on first run? Many tools do (for example Next.js).
-  It costs trust the other way if hidden. Recommended: print one line to
-  stderr only on an interactive terminal, once per machine, and never in
-  CI or pipes, so editor and pre-commit output stays clean.
+- No first-run notice (Kevin's decision, 2026-12-11). The README text is
+  the notice. Honor `DO_NOT_TRACK=1` as well (decided).
 - Do not call it "tracking". Say "usage counts".
 - Never put telemetry in the formatting library crate. Only the CLI sends
   events, so library users and the WebAssembly playground send nothing.
@@ -229,8 +227,8 @@ such rules exist and run clean on nixpkgs.
 
 1. Pick the brand option (A, B or C).
 2. Pick the logo direction (1, 2 or 3), or ask for a design round.
-3. Confirm the telemetry text, the `DO_NOT_TRACK` choice, and the
-   first-run notice.
+3. Confirm the telemetry text. Decided: brand option A, honor
+   `DO_NOT_TRACK`, no first-run notice.
 4. Confirm the stability promise for lint rules (new rules as warnings).
 5. Approve the exact public text before it goes into the README, the
    GitHub description, topics and the website. Nothing public changes
