@@ -59,9 +59,9 @@ Deprecation: an item is marked deprecated in the changelog and keeps
 working for at least one major version. Example: `--experimental-config`
 is a deprecated alias of `--config` (5.1).
 
-## Open choices (asked on the admin task)
+## Decisions
 
-- Mark `Config` and `Indentation` as `#[non_exhaustive]` so new options
-  are not breaking for library users. This is a breaking change once
-  (6.0.0) and makes later changes safe.
-- Version of this release: 5.1.0 (additive, with the deprecated alias).
+- `Config` and `Indentation` become `#[non_exhaustive]` in 6.0.0, which
+  ships together with the linter (Kevin, admin #2535). Until then, 5.x
+  keeps them as they are.
+- The config change ships as 5.1.0 (additive, with the deprecated alias).
