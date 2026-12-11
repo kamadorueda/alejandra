@@ -53,6 +53,7 @@ fn run_in(dir: &Path, args: &[&str]) -> Run {
         Command::new(env!("CARGO_BIN_EXE_alejandra"))
             .current_dir(dir)
             .env("ALEJANDRA_THREADS", "1")
+            .env("ALEJANDRA_NO_TELEMETRY", "1")
             .args(args)
             .output()
             .expect("unable to run alejandra");
@@ -312,6 +313,7 @@ fn stdin_is_formatted_to_stdout() {
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_alejandra"))
         .current_dir(&dir.0)
+        .env("ALEJANDRA_NO_TELEMETRY", "1")
         .args(["-q", "-"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

@@ -175,6 +175,7 @@ fn cases() {
 
         let mut child = Command::new("cargo")
             .env("ALEJANDRA_THREADS", "1")
+            .env("ALEJANDRA_NO_TELEMETRY", "1")
             .args(["run", "--quiet", "--"])
             .args(case.args)
             .stdin(Stdio::piped())
