@@ -208,7 +208,7 @@ directions, to use with option A:
 3. **Monogram "A" built from three lines** (format, lint, check). Most
    abstract, least tied to the old identity.
 
-Recommendation: direction 1 for the first release. It costs the least and
+Decided by Kevin (2026-12-11): direction 1 (mockup: docs/branding/logo-1-polish-check.svg). Reason: It costs the least and
 keeps the recognition the project already has. Use the existing Utilarium
 icon style rules if Kevin wants the logo on utilarium.app; the Alejandra
 site itself stays on kamadorueda.com. Real art needs a design round; this
@@ -226,7 +226,7 @@ such rules exist and run clean on nixpkgs.
 ## 10. What needs Kevin
 
 1. Pick the brand option (A, B or C).
-2. Pick the logo direction (1, 2 or 3), or ask for a design round.
+2. Logo: direction 1 chosen. Final art still needs a design round.
 3. Confirm the telemetry text. Decided: brand option A, honor
    `DO_NOT_TRACK`, no first-run notice.
 4. Confirm the stability promise for lint rules (new rules as warnings).
