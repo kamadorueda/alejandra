@@ -221,7 +221,11 @@ pub fn main() -> ! {
     // One anonymous count per finished run; stdin runs (editors) send none.
     if !matches!(&include[..], &[] | &["-"]) {
         telemetry::job_done(
-            if in_place { telemetry::Job::Format } else { telemetry::Job::Check },
+            if in_place {
+                telemetry::Job::Format
+            } else {
+                telemetry::Job::Check
+            },
             formatted_paths.len(),
         );
     }

@@ -113,12 +113,11 @@ pub fn job_done(job: Job, files: usize) {
     }
     let body = body(job, files);
     let (done, wait) = mpsc::channel();
-    let spawned = thread::Builder::new().name("telemetry".into()).spawn(
-        move || {
+    let spawned =
+        thread::Builder::new().name("telemetry".into()).spawn(move || {
             post(&body);
             let _ = done.send(());
-        },
-    );
+        });
     if spawned.is_ok() {
         let _ = wait.recv_timeout(MAX_WAIT);
     }
@@ -128,7 +127,9 @@ pub fn job_done(job: Job, files: usize) {
 mod tests {
     use super::*;
 
-    fn env(pairs: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Option<String> {
+    fn env(
+        pairs: &'static [(&'static str, &'static str)],
+    ) -> impl Fn(&str) -> Option<String> {
         move |name| {
             pairs
                 .iter()
@@ -170,5 +171,4 @@ mod tests {
         assert!(json.ends_with(r#","files":12}"#));
         assert_eq!(json.matches(':').count(), 4);
     }
-
 }
