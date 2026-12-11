@@ -1,0 +1,2 @@
+{ inherit # c
+  a b; }

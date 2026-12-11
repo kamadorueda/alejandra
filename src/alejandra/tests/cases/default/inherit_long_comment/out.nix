@@ -1,0 +1,6 @@
+{
+  inherit # c
+    a
+    b
+    ;
+}

@@ -96,3 +96,65 @@ fn random_weighted_choice<T>(choices: &[(f64, T)]) -> &T {
 
     &choices[index].1
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every ad starts with an emoji and ends with a line break,
+    /// and no placeholder is left in it.
+    fn assert_is_complete(ad: &str) {
+        assert!(ad.starts_with(['👏', '🤟', '⭐']), "{ad:?}");
+        assert!(ad.ends_with('\n'), "{ad:?}");
+        assert!(!ad.contains(['{', '}']), "{ad:?}");
+    }
+
+    #[test]
+    fn sponsor_benefits_names_a_sponsor() {
+        for _ in 0..50 {
+            let ad = sponsor_benefits();
+            assert_is_complete(&ad);
+            assert!(ad.contains("sponsor of Alejandra"), "{ad:?}");
+        }
+    }
+
+    #[test]
+    fn contributor_thanks_links_to_a_profile() {
+        for _ in 0..50 {
+            let ad = contributor_thanks();
+            assert_is_complete(&ad);
+            assert!(ad.contains("https://github.com/"), "{ad:?}");
+        }
+    }
+
+    #[test]
+    fn please_sponsor_links_to_the_sponsors_page() {
+        let ad = please_sponsor();
+        assert_is_complete(&ad);
+        assert!(ad.contains("github.com/sponsors/kamadorueda"), "{ad:?}");
+    }
+
+    #[test]
+    fn please_star_links_to_the_repository() {
+        let ad = please_star();
+        assert_is_complete(&ad);
+        assert!(ad.contains("github.com/kamadorueda/alejandra"), "{ad:?}");
+    }
+
+    #[test]
+    fn random_ad_is_always_complete() {
+        for _ in 0..200 {
+            assert_is_complete(&random_ad());
+        }
+    }
+
+    #[test]
+    fn random_weighted_choice_never_picks_a_zero_weight() {
+        for _ in 0..200 {
+            assert_eq!(
+                *random_weighted_choice(&[(0.0, "no"), (1.0, "yes")]),
+                "yes"
+            );
+        }
+    }
+}

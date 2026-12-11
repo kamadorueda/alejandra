@@ -1,0 +1,2 @@
+with # note
+pkgs; [hello]
