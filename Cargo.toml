@@ -25,11 +25,15 @@ lto = true
 
 # The HTTP and TLS crates of the usage count: size over speed.
 [profile.release.package.ureq]
-opt-level = "s"
+opt-level = "z"
 [profile.release.package.rustls]
-opt-level = "s"
+opt-level = "z"
 [profile.release.package.ring]
-opt-level = "s"
+opt-level = "z"
+[profile.release.package.webpki-roots]
+opt-level = "z"
+[profile.release.package.rustls-webpki]
+opt-level = "z"
 
 [profile.dev]
 opt-level = 2
