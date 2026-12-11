@@ -84,7 +84,15 @@ fn body(job: Job, files: usize) -> String {
 
 /// Posts the count. Every error is ignored.
 fn post(body: &str) {
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::Rustls)
+        .root_certs(ureq::tls::RootCerts::WebPki)
+        .unversioned_rustls_crypto_provider(std::sync::Arc::new(provider))
+        .build();
     let config = ureq::Agent::config_builder()
+        .tls_config(tls)
         .timeout_global(Some(Duration::from_secs(2)))
         .http_status_as_error(false)
         .build();

@@ -22,7 +22,14 @@ rand = { version = "0.8.6", default-features = false, features = [
   "getrandom",
 ] }
 toml = { version = "1.1.0", default-features = false, features = ["parse", "serde"] }
-ureq = { version = "3", default-features = false, features = ["rustls"] }
+rustls = { version = "0.23", default-features = false, features = [
+  "ring",
+  "std",
+] }
+ureq = { version = "3", default-features = false, features = [
+  "rustls-no-provider",
+  "rustls-webpki-roots",
+] }
 
 [package]
 authors = ["Kevin Amado <kamadorueda@gmail.com>"]
