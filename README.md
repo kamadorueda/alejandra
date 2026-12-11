@@ -202,6 +202,14 @@ $ alejandra --help
 $ brew install alejandra
 ```
 
+## Linter
+
+`alejandra lint` finds problems in your Nix code: unused names,
+undefined names, duplicate attributes and deprecated syntax.
+It reports only problems that are real at least 95% of the time,
+and `alejandra lint --fix` fixes the ones that have a safe fix.
+Read [LINT.md](./LINT.md) for the rules.
+
 ## (experimental) Configuration Options
 
 You can configure Alejandra through a file named `alejandra.toml`.

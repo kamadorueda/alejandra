@@ -21,3 +21,11 @@
   language: system
   files: \.nix$
   args: ["-q"]
+
+- id: alejandra-lint-system
+  name: alejandra lint (system)
+  description: Find problems in Nix code with Alejandra.
+  entry: alejandra lint
+  language: system
+  files: \.nix$
+  args: ["-q"]
