@@ -1,4 +1,4 @@
-# (experimental) Configuration options for Alejandra
+# Configuration options for Alejandra
 
 indentation = "TwoSpaces" # Or: FourSpaces, Tabs
 

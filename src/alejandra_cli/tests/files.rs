@@ -253,10 +253,54 @@ fn an_explicit_config_wins_over_the_default_one() {
     dir.write("tabs.toml", "indentation = \"Tabs\"\n");
     dir.write("a.nix", "{\n a=1;\n b=2;}");
 
-    let run = dir.run(&["--experimental-config", "tabs.toml", "a.nix"]);
+    let run = dir.run(&["--config", "tabs.toml", "a.nix"]);
 
     assert_eq!(run.code, Some(0));
     assert!(run.stderr.contains("Using config from: tabs.toml"));
+    assert_eq!(dir.read("a.nix"), "{\n\ta = 1;\n\tb = 2;\n}\n");
+}
+
+#[test]
+fn the_old_flag_name_still_works_and_warns() {
+    let dir = TempDir::new("old-config-flag");
+    dir.write("tabs.toml", "indentation = \"Tabs\"\n");
+    dir.write("a.nix", "{\n a=1;\n b=2;}");
+
+    let run = dir.run(&["--experimental-config", "tabs.toml", "a.nix"]);
+
+    assert_eq!(run.code, Some(0));
+    assert!(run.stderr.contains("--experimental-config is deprecated"));
+    assert_eq!(dir.read("a.nix"), "{\n\ta = 1;\n\tb = 2;\n}\n");
+
+    // Both flags together are refused
+    let run = dir.run(&[
+        "--config",
+        "tabs.toml",
+        "--experimental-config",
+        "tabs.toml",
+        "a.nix",
+    ]);
+
+    assert_eq!(run.code, Some(2));
+}
+
+#[test]
+fn the_config_path_can_come_from_the_environment() {
+    let dir = TempDir::new("config-env");
+    dir.write("tabs.toml", "indentation = \"Tabs\"\n");
+    dir.write("a.nix", "{\n a=1;\n b=2;}");
+
+    let Output { status, stderr, .. } =
+        Command::new(env!("CARGO_BIN_EXE_alejandra"))
+            .current_dir(&dir.0)
+            .env("ALEJANDRA_THREADS", "1")
+            .env("ALEJANDRA_CONFIG", "tabs.toml")
+            .arg("a.nix")
+            .output()
+            .expect("unable to run alejandra");
+
+    assert_eq!(status.code(), Some(0));
+    assert!(String::from_utf8(stderr).unwrap().contains("tabs.toml"));
     assert_eq!(dir.read("a.nix"), "{\n\ta = 1;\n\tb = 2;\n}\n");
 }
 
@@ -266,18 +310,18 @@ fn a_config_that_cannot_be_used_stops_everything() {
     dir.write("a.nix", "[\t1 ]");
     dir.write("wrong.toml", "indentation = \"Nine\"\n");
 
-    let run = dir.run(&["--experimental-config", "missing.toml", "a.nix"]);
+    let run = dir.run(&["--config", "missing.toml", "a.nix"]);
 
     assert_eq!(run.code, Some(1));
     assert!(run.stderr.contains("Unable to read config:"), "{}", run.stderr);
 
-    let run = dir.run(&["--experimental-config", "wrong.toml", "a.nix"]);
+    let run = dir.run(&["--config", "wrong.toml", "a.nix"]);
 
     assert_eq!(run.code, Some(1));
     assert!(run.stderr.contains("Errors found in config:"), "{}", run.stderr);
 
     // The errors can be silenced, the exit code stays
-    let run = dir.run(&["--experimental-config", "wrong.toml", "a.nix", "-qq"]);
+    let run = dir.run(&["--config", "wrong.toml", "a.nix", "-qq"]);
 
     assert_eq!(run.code, Some(1));
     assert_eq!(run.stderr, "");

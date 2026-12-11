@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
   See "Privacy" in the README.
 
+### Changed
+
+- The configuration file, its options and the config flag are no longer
+  experimental. They are part of the public API and follow semver.
+  The flag is now `--config`
+  (or the `ALEJANDRA_CONFIG` environment variable).
+
+### Deprecated
+
+- `--experimental-config`: use `--config`.
+  It still works and prints a warning.
+
 ## [5.0.0] - 2026-12-08
 
 This is a major release because the default style changed:

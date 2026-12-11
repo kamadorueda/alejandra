@@ -55,10 +55,14 @@ struct CLIArgs {
     #[clap(long, short)]
     check: bool,
 
-    /// [Experimental] Path to a config file. If not provided, it'll default to
+    /// Path to a config file. If not provided, it'll default to
     /// `alejandra.toml` in the current directory. If not found, it'll use the
     /// default style.
-    #[clap(long)]
+    #[clap(long, env = "ALEJANDRA_CONFIG")]
+    config: Option<String>,
+
+    /// Deprecated alias of --config.
+    #[clap(long, hide = true, conflicts_with = "config")]
     experimental_config: Option<String>,
 
     /// Number of formatting threads to spawn. Defaults to the number of
@@ -173,7 +177,16 @@ pub fn main() -> ! {
         _ => Verbosity::NoErrors,
     };
 
-    let config = resolve_config(args.experimental_config.as_deref(), verbosity);
+    if args.experimental_config.is_some() && verbosity.allows_info() {
+        eprintln!(
+            "Warning: --experimental-config is deprecated, use --config."
+        );
+    }
+
+    let config_path =
+        args.config.as_deref().or(args.experimental_config.as_deref());
+
+    let config = resolve_config(config_path, verbosity);
 
     let formatted_paths = match &include[..] {
         &[] | &["-"] => {
