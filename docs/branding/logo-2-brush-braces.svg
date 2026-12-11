@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Alejandra logo, direction 2">
+  <rect width="128" height="128" rx="28" fill="#fdf2f8"/>
+  <path d="M52 22c-14 0-18 8-18 18v12c0 8-4 12-12 12 8 0 12 4 12 12v12c0 10 4 18 18 18" fill="none" stroke="#ec4899" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 22c14 0 18 8 18 18v12c0 8 4 12 12 12-8 0-12 4-12 12v12c0 10-4 18-18 18" fill="none" stroke="#831843" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 64c3-3 5 3 8 0" fill="none" stroke="#ec4899" stroke-width="6" stroke-linecap="round"/>
+</svg>
