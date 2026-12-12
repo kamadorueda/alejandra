@@ -226,6 +226,21 @@
             exec bash ${./scripts/coverage.sh} "$@"
           '';
         };
+        "test" = writeShellApplication {
+          name = "test";
+          runtimeInputs = [
+            fenix."x86_64-linux".stable.toolchain
+            cargo-tarpaulin
+            curl
+            git
+            nodejs
+            sops
+            stdenv.cc
+          ];
+          text = ''
+            exec bash ${./scripts/test.sh} "$@"
+          '';
+        };
         "build-wasm" = writeShellApplication {
           name = "build-wasm";
           runtimeInputs = [

@@ -10,7 +10,13 @@
 # With no token the upload is skipped. The token is never printed.
 #
 # --if-token: do nothing at all (no coverage run) when there is no token.
+# COVERAGE_UPLOAD=0: do nothing at all (opt out).
 set -euo pipefail
+
+if [ "${COVERAGE_UPLOAD:-1}" = "0" ]; then
+  echo "--- coverage: COVERAGE_UPLOAD=0, skipping"
+  exit 0
+fi
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
