@@ -49,17 +49,34 @@ pub(crate) fn rule(
 
     // /**/
     let mut comments = Vec::new();
+    let mut newlines = 0;
     children.drain_trivia(|element| match element {
         crate::children::Trivia::Comment(text) => {
             comments.push(crate::builder::Step::Comment(text));
+            newlines = 0;
         }
-        crate::children::Trivia::Whitespace(_) => {}
+        crate::children::Trivia::Whitespace(text) => {
+            newlines = crate::utils::count_newlines(&text);
+        }
     });
     let comment = !comments.is_empty();
 
     // c
     let child = children.get_next().unwrap();
     if !comment
+        && newlines > 0
+        && node.children().next().is_some_and(|argument| {
+            argument.kind() == rnix::SyntaxKind::NODE_PATTERN
+        })
+        && child.kind() == rnix::SyntaxKind::NODE_LAMBDA
+    {
+        if newlines > 1 {
+            steps.push(crate::builder::Step::NewLine);
+        }
+        steps.push(crate::builder::Step::NewLine);
+        steps.push(crate::builder::Step::Pad);
+        steps.push(crate::builder::Step::FormatWider(child));
+    } else if !comment
         && matches!(child.kind(), rnix::SyntaxKind::NODE_LAMBDA)
         && child.as_node().is_some_and(|lambda| {
             lambda.first_child().is_some_and(|argument| {

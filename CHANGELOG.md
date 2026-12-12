@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
   See "Privacy" in the README.
 
+### Fixed
+
+- A line break after the arguments of a function written as `{ ... }:` is
+  kept when another function follows, so chained arguments do not disappear
+  at the end of the `}:` line. Empty lines are kept too.
+  [#241](https://github.com/kamadorueda/alejandra/issues/241)
+
 ## [5.0.0] - 2026-12-08
 
 This is a major release because the default style changed:
