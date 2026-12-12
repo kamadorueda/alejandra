@@ -1,0 +1,42 @@
+[
+  {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {
+    "textDocument": {
+      "uri": "file:///ascii.nix",
+      "languageId": "nix",
+      "version": 1,
+      "text": "let\n  a = 1;\nin 2"
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 1, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///ascii.nix"},
+    "range": {
+      "start": {"line": 1, "character": 2},
+      "end": {"line": 1, "character": 3}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 2, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///ascii.nix"},
+    "range": {
+      "start": {"line": 2, "character": 0},
+      "end": {"line": 2, "character": 1}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 3, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///ascii.nix"},
+    "range": {
+      "start": {"line": 1, "character": 99},
+      "end": {"line": 1, "character": 99}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 4, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///ascii.nix"},
+    "range": {
+      "start": {"line": 9, "character": 0},
+      "end": {"line": 9, "character": 0}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 5, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///ascii.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "exit"}
+]

@@ -1,0 +1,1 @@
+1:6: unused-argument: the argument `b` is never used

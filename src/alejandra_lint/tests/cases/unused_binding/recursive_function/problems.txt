@@ -1,0 +1,1 @@
+1:5: unused-binding: `f` is defined in a `let` but never used

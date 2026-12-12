@@ -1,0 +1,1 @@
+1:1: legacy-let: `let { body = ...; }` is deprecated, use `let ... in` or `rec`

@@ -1,0 +1,1 @@
+1:12: unused-argument: the pattern binding `all` is never used

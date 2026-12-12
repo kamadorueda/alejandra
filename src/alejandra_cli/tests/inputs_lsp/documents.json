@@ -1,0 +1,55 @@
+[
+  {"jsonrpc": "2.0", "id": 1, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///closed.nix"},
+    "range": {
+      "start": {"line": 0, "character": 0},
+      "end": {"line": 0, "character": 1}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 2, "method": "textDocument/formatting", "params": {
+    "textDocument": {"uri": "file:///closed.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {
+    "textDocument": {
+      "uri": "file:///a.nix",
+      "languageId": "nix",
+      "version": 1,
+      "text": "{ a = ; }"
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 3, "method": "textDocument/formatting", "params": {
+    "textDocument": {"uri": "file:///a.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {
+    "textDocument": {"uri": "file:///a.nix", "version": 2},
+    "contentChanges": [
+      {"text": "{ a = 1; }"},
+      {"text": "{a=1;a=2;}"}
+    ]
+  }},
+  {"jsonrpc": "2.0", "id": 4, "method": "textDocument/formatting", "params": {
+    "textDocument": {"uri": "file:///a.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {
+    "textDocument": {"uri": "file:///a.nix", "version": 3},
+    "contentChanges": []
+  }},
+  {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {
+    "textDocument": {
+      "uri": "file:///formatted.nix",
+      "languageId": "nix",
+      "version": 1,
+      "text": "[ ]\n"
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 5, "method": "textDocument/formatting", "params": {
+    "textDocument": {"uri": "file:///formatted.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "textDocument/didClose", "params": {
+    "textDocument": {"uri": "file:///a.nix"}
+  }},
+  {"jsonrpc": "2.0", "id": 6, "method": "textDocument/formatting", "params": {
+    "textDocument": {"uri": "file:///a.nix"}
+  }},
+  {"jsonrpc": "2.0", "method": "exit"}
+]

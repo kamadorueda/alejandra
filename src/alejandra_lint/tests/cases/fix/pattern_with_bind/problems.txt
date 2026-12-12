@@ -1,0 +1,2 @@
+1:9: unused-argument: the argument `lib` is never used
+1:20: unused-argument: the pattern binding `args` is never used

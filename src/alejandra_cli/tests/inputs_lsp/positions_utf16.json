@@ -1,0 +1,39 @@
+[
+  {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {
+    "textDocument": {
+      "uri": "file:///utf16.nix",
+      "languageId": "nix",
+      "version": 1,
+      "text": "x: [ \"é😀\" ]\n\"é😀\" http://example.com"
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 1, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///utf16.nix"},
+    "range": {
+      "start": {"line": 1, "character": 6},
+      "end": {"line": 1, "character": 7}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 2, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///utf16.nix"},
+    "range": {
+      "start": {"line": 1, "character": 2},
+      "end": {"line": 1, "character": 3}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 3, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///utf16.nix"},
+    "range": {
+      "start": {"line": 1, "character": 5},
+      "end": {"line": 1, "character": 5}
+    }
+  }},
+  {"jsonrpc": "2.0", "id": 4, "method": "textDocument/codeAction", "params": {
+    "textDocument": {"uri": "file:///utf16.nix"},
+    "range": {
+      "start": {"line": 1, "character": 99},
+      "end": {"line": 1, "character": 99}
+    }
+  }},
+  {"jsonrpc": "2.0", "method": "exit"}
+]

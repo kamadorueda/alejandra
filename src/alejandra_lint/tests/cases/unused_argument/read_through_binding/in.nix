@@ -1,0 +1,1 @@
+{ b, ... }@args: args.b

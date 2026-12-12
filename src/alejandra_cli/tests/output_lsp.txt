@@ -1,0 +1,555 @@
+===
+input: client_goes_away.json
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "capabilities": {
+        "codeActionProvider": {
+          "codeActionKinds": [
+            "quickfix"
+          ]
+        },
+        "documentFormattingProvider": true,
+        "textDocumentSync": {
+          "change": 1,
+          "openClose": true
+        }
+      },
+      "serverInfo": {
+        "name": "alejandra",
+        "version": "5.0.0"
+      }
+    }
+  }
+exit code: Some(1)
+===
+input: documents.json
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": null
+  }
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [],
+      "uri": "file:///a.nix",
+      "version": 1
+    }
+  }
+message:
+  {
+    "error": {
+      "code": -32803,
+      "message": "unexpected TOKEN_SEMICOLON at line 1, column 7, wanted any of [TOKEN_L_PAREN, TOKEN_REC, TOKEN_L_BRACE, TOKEN_L_BRACK, TOKEN_STRING_START, TOKEN_IDENT]"
+    },
+    "id": 3,
+    "jsonrpc": "2.0"
+  }
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [
+        {
+          "code": "duplicate-attribute",
+          "message": "the attribute `a` is defined twice",
+          "range": {
+            "end": {
+              "character": 6,
+              "line": 0
+            },
+            "start": {
+              "character": 5,
+              "line": 0
+            }
+          },
+          "severity": 2,
+          "source": "alejandra"
+        }
+      ],
+      "uri": "file:///a.nix",
+      "version": 2
+    }
+  }
+message:
+  {
+    "id": 4,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "newText": "{\n  a = 1;\n  a = 2;\n}\n",
+        "range": {
+          "end": {
+            "character": 10,
+            "line": 0
+          },
+          "start": {
+            "character": 0,
+            "line": 0
+          }
+        }
+      }
+    ]
+  }
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [],
+      "uri": "file:///formatted.nix",
+      "version": 1
+    }
+  }
+message:
+  {
+    "id": 5,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "newText": "[]\n",
+        "range": {
+          "end": {
+            "character": 0,
+            "line": 1
+          },
+          "start": {
+            "character": 0,
+            "line": 0
+          }
+        }
+      }
+    ]
+  }
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [],
+      "uri": "file:///a.nix",
+      "version": null
+    }
+  }
+message:
+  {
+    "id": 6,
+    "jsonrpc": "2.0",
+    "result": null
+  }
+exit code: Some(1)
+===
+input: exit_without_shutdown.json
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "capabilities": {
+        "codeActionProvider": {
+          "codeActionKinds": [
+            "quickfix"
+          ]
+        },
+        "documentFormattingProvider": true,
+        "textDocumentSync": {
+          "change": 1,
+          "openClose": true
+        }
+      },
+      "serverInfo": {
+        "name": "alejandra",
+        "version": "5.0.0"
+      }
+    }
+  }
+exit code: Some(1)
+===
+input: positions_ascii.json
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [
+        {
+          "code": "unused-binding",
+          "message": "`a` is defined in a `let` but never used",
+          "range": {
+            "end": {
+              "character": 3,
+              "line": 1
+            },
+            "start": {
+              "character": 2,
+              "line": 1
+            }
+          },
+          "severity": 2,
+          "source": "alejandra"
+        }
+      ],
+      "uri": "file:///ascii.nix",
+      "version": 1
+    }
+  }
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "diagnostics": [
+          {
+            "code": "unused-binding",
+            "message": "`a` is defined in a `let` but never used",
+            "range": {
+              "end": {
+                "character": 3,
+                "line": 1
+              },
+              "start": {
+                "character": 2,
+                "line": 1
+              }
+            },
+            "severity": 2,
+            "source": "alejandra"
+          }
+        ],
+        "edit": {
+          "changes": {
+            "file:///ascii.nix": [
+              {
+                "newText": "",
+                "range": {
+                  "end": {
+                    "character": 0,
+                    "line": 2
+                  },
+                  "start": {
+                    "character": 0,
+                    "line": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "kind": "quickfix",
+        "title": "Fix `unused-binding`: `a` is defined in a `let` but never used"
+      }
+    ]
+  }
+message:
+  {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 3,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 4,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 5,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+exit code: Some(1)
+===
+input: positions_utf16.json
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [
+        {
+          "code": "unquoted-uri",
+          "message": "unquoted URLs are deprecated, put the URL in a string",
+          "range": {
+            "end": {
+              "character": 24,
+              "line": 1
+            },
+            "start": {
+              "character": 6,
+              "line": 1
+            }
+          },
+          "severity": 2,
+          "source": "alejandra"
+        }
+      ],
+      "uri": "file:///utf16.nix",
+      "version": 1
+    }
+  }
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "diagnostics": [
+          {
+            "code": "unquoted-uri",
+            "message": "unquoted URLs are deprecated, put the URL in a string",
+            "range": {
+              "end": {
+                "character": 24,
+                "line": 1
+              },
+              "start": {
+                "character": 6,
+                "line": 1
+              }
+            },
+            "severity": 2,
+            "source": "alejandra"
+          }
+        ],
+        "edit": {
+          "changes": {
+            "file:///utf16.nix": [
+              {
+                "newText": "\"http://example.com\"",
+                "range": {
+                  "end": {
+                    "character": 24,
+                    "line": 1
+                  },
+                  "start": {
+                    "character": 6,
+                    "line": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "kind": "quickfix",
+        "title": "Fix `unquoted-uri`: unquoted URLs are deprecated, put the URL in a string"
+      }
+    ]
+  }
+message:
+  {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 3,
+    "jsonrpc": "2.0",
+    "result": []
+  }
+message:
+  {
+    "id": 4,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "diagnostics": [
+          {
+            "code": "unquoted-uri",
+            "message": "unquoted URLs are deprecated, put the URL in a string",
+            "range": {
+              "end": {
+                "character": 24,
+                "line": 1
+              },
+              "start": {
+                "character": 6,
+                "line": 1
+              }
+            },
+            "severity": 2,
+            "source": "alejandra"
+          }
+        ],
+        "edit": {
+          "changes": {
+            "file:///utf16.nix": [
+              {
+                "newText": "\"http://example.com\"",
+                "range": {
+                  "end": {
+                    "character": 24,
+                    "line": 1
+                  },
+                  "start": {
+                    "character": 6,
+                    "line": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "kind": "quickfix",
+        "title": "Fix `unquoted-uri`: unquoted URLs are deprecated, put the URL in a string"
+      }
+    ]
+  }
+exit code: Some(1)
+===
+input: session.json
+message:
+  {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "capabilities": {
+        "codeActionProvider": {
+          "codeActionKinds": [
+            "quickfix"
+          ]
+        },
+        "documentFormattingProvider": true,
+        "textDocumentSync": {
+          "change": 1,
+          "openClose": true
+        }
+      },
+      "serverInfo": {
+        "name": "alejandra",
+        "version": "5.0.0"
+      }
+    }
+  }
+message:
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "diagnostics": [
+        {
+          "code": "unused-binding",
+          "message": "`a` is defined in a `let` but never used",
+          "range": {
+            "end": {
+              "character": 5,
+              "line": 0
+            },
+            "start": {
+              "character": 4,
+              "line": 0
+            }
+          },
+          "severity": 2,
+          "source": "alejandra"
+        }
+      ],
+      "uri": "file:///test.nix",
+      "version": 1
+    }
+  }
+message:
+  {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "diagnostics": [
+          {
+            "code": "unused-binding",
+            "message": "`a` is defined in a `let` but never used",
+            "range": {
+              "end": {
+                "character": 5,
+                "line": 0
+              },
+              "start": {
+                "character": 4,
+                "line": 0
+              }
+            },
+            "severity": 2,
+            "source": "alejandra"
+          }
+        ],
+        "edit": {
+          "changes": {
+            "file:///test.nix": [
+              {
+                "newText": "",
+                "range": {
+                  "end": {
+                    "character": 11,
+                    "line": 0
+                  },
+                  "start": {
+                    "character": 4,
+                    "line": 0
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "kind": "quickfix",
+        "title": "Fix `unused-binding`: `a` is defined in a `let` but never used"
+      }
+    ]
+  }
+message:
+  {
+    "id": 3,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "newText": "let a = 1; in 2\n",
+        "range": {
+          "end": {
+            "character": 15,
+            "line": 0
+          },
+          "start": {
+            "character": 0,
+            "line": 0
+          }
+        }
+      }
+    ]
+  }
+message:
+  {
+    "error": {
+      "code": -32601,
+      "message": "Method not found"
+    },
+    "id": 4,
+    "jsonrpc": "2.0"
+  }
+message:
+  {
+    "id": 5,
+    "jsonrpc": "2.0",
+    "result": null
+  }
+exit code: Some(0)

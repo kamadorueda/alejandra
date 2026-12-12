@@ -1,0 +1,1 @@
+{ url }: builtins.fetchurl url
