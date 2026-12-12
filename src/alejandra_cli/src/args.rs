@@ -16,6 +16,12 @@ use clap::Subcommand;
 use clap::ValueEnum;
 
 const FORMAT_AFTER_HELP: &str = concat!(
+    "Commands (run `alejandra <command> --help` for the options):\n",
+    "  fmt     Format Nix files. The default: `alejandra .` is the same.\n",
+    "  lint    Find problems in Nix code.\n",
+    "  check   Check the format and lint, in one command, for CI.\n",
+    "  lsp     Run the language server (stdio).\n",
+    "\n",
     "Alejandra will exit with status code:\n",
     "  1, if any error occurs.\n",
     "  2, if --check was used and any file requires formatting.\n",

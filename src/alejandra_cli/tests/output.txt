@@ -30,6 +30,12 @@ stdout:
                                  ALEJANDRA_THREADS=1]
       -V, --version              Print version information
   
+  Commands (run `alejandra <command> --help` for the options):
+    fmt     Format Nix files. The default: `alejandra .` is the same.
+    lint    Find problems in Nix code.
+    check   Check the format and lint, in one command, for CI.
+    lsp     Run the language server (stdio).
+  
   Alejandra will exit with status code:
     1, if any error occurs.
     2, if --check was used and any file requires formatting.
@@ -498,6 +504,12 @@ stdout:
   
       -V, --version
               Print version information
+  
+  Commands (run `alejandra <command> --help` for the options):
+    fmt     Format Nix files. The default: `alejandra .` is the same.
+    lint    Find problems in Nix code.
+    check   Check the format and lint, in one command, for CI.
+    lsp     Run the language server (stdio).
   
   Alejandra will exit with status code:
     1, if any error occurs.
