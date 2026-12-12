@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `builtins.toPath`. It has `--fix`, `--format text|json|github`
   and the pragma `# alejandra: ignore rule-name`.
   Every rule is a real problem at least 95% of the time. See [LINT.md](./LINT.md).
+- Anonymous usage count: when a run finishes, the CLI sends one tiny count
+  (the job, `format` or `check`, the version, your OS family and how many
+  files were processed) to `alejandra.kamadorueda.com`.
+  It never sends file names, paths or code, and nothing inside a Nix build,
+  in CI, or for stdin. It never slows or fails a run.
+  Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
+  See "Privacy" in the README.
 
 ## [5.0.0] - 2026-12-08
 
