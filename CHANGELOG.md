@@ -9,12 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `alejandra lint`: a linter, in the new crate `alejandra_lint`.
-  It finds unused bindings and arguments, undefined variables,
-  duplicate attributes, empty `let in`, unquoted URLs, `let { body = ...; }`
-  and `builtins.toPath`. It has `--fix`, `--format text|json|github`
-  and the pragma `# alejandra: ignore rule-name`.
-  Every rule is a real problem at least 95% of the time. See [LINT.md](./LINT.md).
 - Anonymous usage count: when a run finishes, the CLI sends one tiny count
   (the job, `format` or `check`, the version, your OS family and how many
   files were processed) to `alejandra.kamadorueda.com`.
