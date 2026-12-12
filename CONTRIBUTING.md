@@ -47,9 +47,9 @@ Without a token the upload is skipped, and a failed upload never fails the run.
 `nix run .#check` runs the coverage and the upload at its end only when it finds a token,
 so a run by a maintainer updates the badge and a run by anyone else is unchanged.
 
-`buildkite.yaml` is the CI pipeline: `nix flake check` on every build, and on `main` also
-`nix run .#coverage`, so each build of `main` uploads its coverage. `nix flake check` itself
-never uploads, because Nix builds run without network access and without a token.
+`nix run .#test` runs the tests and then the same best-effort coverage upload, so any run
+(a maintainer, or an agent that can decrypt the token file) that runs the tests also
+updates the badge. Set `COVERAGE_UPLOAD=0` to turn the upload off in `.#test`, `.#check` and `.#coverage`.
 
 # Checking against nixpkgs
 
