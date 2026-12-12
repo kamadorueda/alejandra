@@ -247,3 +247,27 @@ only (`src/alejandra_lint/tests/rules.rs`).
 Known limits: files that use `scopedImport` can show false `undefined-variable` results,
 and boilerplate that a tool writes without a header comment can show unused names.
 Use `# alejandra: ignore rule-name` for those.
+
+## Editor support
+
+`alejandra lsp` starts a Language Server Protocol server on stdin and
+stdout. It shows the problems of `alejandra lint` as warnings while you type
+(the source is `alejandra` and the code is the rule name), offers the fixes as
+quick fixes, and formats the file with the default Alejandra style.
+`# alejandra: ignore` comments work as in the command line.
+
+Neovim:
+
+```lua
+vim.lsp.start({
+  name = "alejandra",
+  cmd = { "alejandra", "lsp" },
+  root_dir = vim.fn.getcwd(),
+})
+```
+
+Put it in a `FileType nix` autocommand to start it for Nix files.
+
+VS Code: use any extension that runs a generic language server, such as
+"Generic LSP Client", with the command `alejandra` and the argument `lsp` for
+the `nix` language.
