@@ -167,6 +167,10 @@ pub fn main() -> ! {
     if arguments.first().map(String::as_str) == Some("lint") {
         crate::lint::main(arguments[1..].to_vec());
     }
+    // `alejandra check`: `--check` and `lint` together.
+    if arguments.first().map(String::as_str) == Some("check") {
+        crate::check::main(arguments[1..].to_vec());
+    }
     // `alejandra lsp`: a language server over stdio.
     if arguments.first().map(String::as_str) == Some("lsp") {
         crate::lsp::main();

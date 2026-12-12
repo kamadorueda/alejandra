@@ -1,0 +1,114 @@
+===
+args: ["check", "--help"]
+stdout:
+  alejandra-check 5.0.0
+  Check the format and lint the same files.
+  
+  Runs `alejandra --check` and `alejandra lint`, one after the other. It does not
+  change files.
+  
+  USAGE:
+      alejandra check [OPTIONS] <INCLUDE>...
+  
+  ARGS:
+      <INCLUDE>...
+              Files or directories to check
+  
+  OPTIONS:
+      -c, --config <CONFIG>
+              Path to the format config file (for the format check)
+  
+      -e, --exclude <EXCLUDE>
+              Files or directories to exclude
+  
+      -h, --help
+              Print help information
+  
+          --no-gitignore
+              Also read the files that .gitignore files ignore
+  
+      -q, --quiet
+              Print less. Repeat for even less
+  
+      -t, --threads <THREADS>
+              Number of threads to spawn
+  
+      -V, --version
+              Print version information
+  
+  Alejandra check will exit with status code:
+    0, if the format is right and there are no lint problems.
+    1, if there was an error.
+    2, if a file requires formatting, or there is a lint problem.
+
+exit code: Some(0)
+===
+args: ["check", "tests/inputs_check/ok"]
+stderr:
+  Checking style in 1 file using 1 thread.
+  
+  
+  Congratulations! Your code complies with the Alejandra style.
+  
+  No problems found in 1 file(s).
+
+exit code: Some(0)
+===
+args: ["check", "tests/inputs_check/needs_format"]
+stdout:
+  Requires formatting: tests/inputs_check/needs_format/a.nix
+
+stderr:
+  Checking style in 1 file using 1 thread.
+  
+  
+  Alert! 1 file requires formatting.
+  No problems found in 1 file(s).
+
+exit code: Some(2)
+===
+args: ["check", "tests/inputs_check/lint"]
+stdout:
+  tests/inputs_check/lint/a.nix:1:5: unused-binding: `a` is defined in a `let` but never used (fixable)
+
+stderr:
+  Checking style in 1 file using 1 thread.
+  
+  
+  Congratulations! Your code complies with the Alejandra style.
+  
+  Found 1 problem.
+
+exit code: Some(2)
+===
+args: ["check", "tests/inputs_check/parse_error"]
+stderr:
+  Checking style in 1 file using 1 thread.
+  
+  
+  Failed! 1 error found at:
+  - tests/inputs_check/parse_error/a.nix: unexpected TOKEN_SEMICOLON at line 1, column 7, wanted any of [TOKEN_L_PAREN, TOKEN_REC, TOKEN_L_BRACE, TOKEN_L_BRACK, TOKEN_STRING_START, TOKEN_IDENT]
+  
+  Failed! 1 error found at:
+  - tests/inputs_check/parse_error/a.nix: unexpected TOKEN_SEMICOLON at 6..7, wanted any of [TOKEN_L_PAREN, TOKEN_REC, TOKEN_L_BRACE, TOKEN_L_BRACK, TOKEN_STRING_START, TOKEN_IDENT]
+
+exit code: Some(1)
+===
+args: ["check", "--wat"]
+stderr:
+  error: Found argument '--wat' which wasn't expected, or isn't valid in this context
+  
+  	If you tried to supply `--wat` as a value rather than a flag, use `-- --wat`
+  
+  USAGE:
+      alejandra check [OPTIONS] <INCLUDE>...
+  
+  For more information try --help
+
+exit code: Some(1)
+===
+args: ["check", "-"]
+stderr:
+  alejandra check: cannot read from stdin
+
+exit code: Some(1)
