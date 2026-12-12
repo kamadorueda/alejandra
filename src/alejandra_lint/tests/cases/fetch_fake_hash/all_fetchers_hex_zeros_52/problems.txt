@@ -1,0 +1,12 @@
+2:33: fetch-fake-hash: `hash` of `fetchurl` is a placeholder, the download is not pinned
+3:38: fetch-fake-hash: `hash` of `fetchzip` is a placeholder, the download is not pinned
+4:40: fetch-fake-hash: `hash` of `fetchFromGitHub` is a placeholder, the download is not pinned
+5:33: fetch-fake-hash: `hash` of `fetchgit` is a placeholder, the download is not pinned
+6:35: fetch-fake-hash: `sha256` of `fetchurl` is a placeholder, the download is not pinned
+7:40: fetch-fake-hash: `sha256` of `fetchzip` is a placeholder, the download is not pinned
+8:42: fetch-fake-hash: `sha256` of `fetchFromGitHub` is a placeholder, the download is not pinned
+9:35: fetch-fake-hash: `sha256` of `fetchgit` is a placeholder, the download is not pinned
+10:35: fetch-fake-hash: `sha512` of `fetchurl` is a placeholder, the download is not pinned
+11:40: fetch-fake-hash: `sha512` of `fetchzip` is a placeholder, the download is not pinned
+12:42: fetch-fake-hash: `sha512` of `fetchFromGitHub` is a placeholder, the download is not pinned
+13:35: fetch-fake-hash: `sha512` of `fetchgit` is a placeholder, the download is not pinned

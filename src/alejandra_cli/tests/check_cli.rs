@@ -42,6 +42,41 @@ const CASES: &[TestCase] = &[
         stdin: None,
         files: &[],
     },
+    // needs formatting and lint problem: the exit codes combine to 2
+    TestCase {
+        args:  &["check", "tests/inputs_check/both"],
+        stdin: None,
+        files: &[],
+    },
+    // an error in one of them wins over problems in the other
+    TestCase {
+        args:  &[
+            "check",
+            "--config",
+            "tests/configs/wrong_key.toml",
+            "tests/inputs_check/lint",
+        ],
+        stdin: None,
+        files: &[],
+    },
+    // the options go to both commands
+    TestCase {
+        args:  &[
+            "check",
+            "--quiet",
+            "--threads",
+            "1",
+            "--no-gitignore",
+            "--exclude",
+            "tests/inputs_check/lint",
+            "--config",
+            "tests/configs/empty_config.toml",
+            "tests/inputs_check/ok",
+            "tests/inputs_check/lint",
+        ],
+        stdin: None,
+        files: &[],
+    },
     // bad options
     TestCase { args: &["check", "--wat"], stdin: None, files: &[] },
     TestCase { args: &["check", "-"], stdin: None, files: &[] },

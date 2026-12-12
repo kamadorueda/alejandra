@@ -1,0 +1,1 @@
+1:44: fetch-weak-hash: `fetchurl` is pinned with a weak hash (md5 or sha1), use sha256 or sha512

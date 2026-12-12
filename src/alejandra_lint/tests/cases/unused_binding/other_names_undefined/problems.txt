@@ -1,0 +1,2 @@
+1:5: unused-binding: `a` is defined in a `let` but never used
+1:15: undefined-variable: `x` is not defined

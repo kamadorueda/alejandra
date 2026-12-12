@@ -94,6 +94,39 @@ stderr:
 
 exit code: Some(1)
 ===
+args: ["check", "tests/inputs_check/both"]
+stdout:
+  Requires formatting: tests/inputs_check/both/a.nix
+  tests/inputs_check/both/a.nix:1:5: unused-binding: `a` is defined in a `let` but never used (fixable)
+
+stderr:
+  Checking style in 1 file using 1 thread.
+  
+  
+  Alert! 1 file requires formatting.
+  Found 1 problem.
+
+exit code: Some(2)
+===
+args: ["check", "--config", "tests/configs/wrong_key.toml", "tests/inputs_check/lint"]
+stdout:
+  tests/inputs_check/lint/a.nix:1:5: unused-binding: `a` is defined in a `let` but never used (fixable)
+
+stderr:
+  Using config from: tests/configs/wrong_key.toml
+  Errors found in config: TOML parse error at line 1, column 1
+    |
+  1 | asdf = "asdf"
+    | ^^^^
+  unknown field `asdf`, expected one of `indentation`, `space_around_brackets`, `let_on_new_line`, `preserve_one_line_attr_sets`, `if_then_on_one_line`
+  
+  Found 1 problem.
+
+exit code: Some(1)
+===
+args: ["check", "--quiet", "--threads", "1", "--no-gitignore", "--exclude", "tests/inputs_check/lint", "--config", "tests/configs/empty_config.toml", "tests/inputs_check/ok", "tests/inputs_check/lint"]
+exit code: Some(0)
+===
 args: ["check", "--wat"]
 stderr:
   error: Found argument '--wat' which wasn't expected, or isn't valid in this context

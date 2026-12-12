@@ -1,0 +1,1 @@
+1:11: duplicate-attribute: the attribute `a` is defined twice

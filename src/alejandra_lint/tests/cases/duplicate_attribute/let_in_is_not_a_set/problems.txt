@@ -1,0 +1,2 @@
+1:7: empty-let-in: this `let` defines nothing
+1:18: duplicate-attribute: the attribute `a` is defined twice
