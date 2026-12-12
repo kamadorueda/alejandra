@@ -30,14 +30,12 @@ pub(crate) fn rule(
     }
 
     // first
-    if vertical {
-        let kind = first.element.kind();
-
-        if matches!(kind, rnix::SyntaxKind::NODE_BIN_OP) {
-            steps.push(crate::builder::Step::Format(first.element));
-        } else {
-            steps.push(crate::builder::Step::FormatWider(first.element));
-        }
+    // A vertical binary expression keeps splitting its left operand only when
+    // that operand is a chain of `&&`, `||`, `|>` or `<|`. Other operators
+    // collapse back onto one line when they fit, so `a == b\n&& c` stays as
+    // `a == b`.
+    if vertical && !is_chainable_bin_op(&first) {
+        steps.push(crate::builder::Step::FormatWider(first.element));
     } else {
         steps.push(crate::builder::Step::Format(first.element));
     }
@@ -87,6 +85,23 @@ pub(crate) fn rule(
     }
 
     steps
+}
+
+/// Whether `child` is a binary expression with an operator whose chains stay
+/// split across lines: `&&`, `||`, `|>` and `<|`.
+fn is_chainable_bin_op(child: &crate::annotated_children::Child) -> bool {
+    child.element.kind() == rnix::SyntaxKind::NODE_BIN_OP
+        && child.element.as_node().is_some_and(|node| {
+            node.children_with_tokens().any(|element| {
+                matches!(
+                    element.kind(),
+                    rnix::SyntaxKind::TOKEN_AND_AND
+                        | rnix::SyntaxKind::TOKEN_OR_OR
+                        | rnix::SyntaxKind::TOKEN_PIPE_RIGHT
+                        | rnix::SyntaxKind::TOKEN_PIPE_LEFT
+                )
+            })
+        })
 }
 
 fn is_hanging_pipe_left(
