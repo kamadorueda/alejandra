@@ -13,10 +13,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "alejandra_lint"
+version = "5.0.0"
+dependencies = [
+ "rnix",
+ "rowan",
+]
+
+[[package]]
 name = "alejandra_wasm"
 version = "5.0.0"
 dependencies = [
  "alejandra",
+ "alejandra_lint",
  "console_error_panic_hook",
  "serde_json",
  "wasm-bindgen",
