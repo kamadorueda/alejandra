@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `fetch-no-hash` (`builtins.fetchurl` and `fetchTarball` without `sha256`)
   and `fetch-git-no-rev` (`builtins.fetchGit` of a remote without `rev`).
 - `alejandra lint --format sarif`: SARIF 2.1.0 output, for GitHub code scanning.
+- Anonymous usage count: when a run finishes, the CLI sends one tiny count
+  (the job, `format` or `check`, the version, your OS family and how many
+  files were processed) to `alejandra.kamadorueda.com`.
+  It never sends file names, paths or code, and nothing inside a Nix build,
+  in CI, or for stdin. It never slows or fails a run.
+  Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
+  See "Privacy" in the README.
 
 ## [5.0.0] - 2026-12-08
 

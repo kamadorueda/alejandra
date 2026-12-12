@@ -46,6 +46,15 @@ stdout:
     1, if any error occurs.
     2, if --check was used and any file requires formatting.
     0, otherwise.
+  
+  Anonymous usage count:
+  Alejandra sends one anonymous count when a run finishes: the job
+  (format or check), the Alejandra version, your OS family, and how
+  many files were processed. It never sends file names, paths, code,
+  your user name, hostname or any identifier, and it stores no IP
+  address. It sends nothing inside a Nix build, in CI, or when the
+  network is down, and it never slows or fails a run. Turn it off with
+  ALEJANDRA_NO_TELEMETRY=1 or DO_NOT_TRACK=1.
 
 exit code: Some(0)
 ===
