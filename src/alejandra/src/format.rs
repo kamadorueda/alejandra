@@ -166,6 +166,8 @@ pub fn in_memory(
         return (Status::Error(describe_error(&code, &errors[0])), before);
     }
 
+    let root = parsed.syntax();
+
     let mut build_ctx = crate::builder::BuildCtx {
         config,
         fitting_in_single_line_depth: 0,
@@ -175,10 +177,9 @@ pub fn in_memory(
         path,
         pos_old: crate::position::Position::default(),
         vertical: true,
+        excluded_ranges: crate::builder::compute_excluded_ranges(&code, &root),
         trial_cache: Default::default(),
     };
-
-    let root = parsed.syntax();
 
     let after =
         crate::builder::build(&mut build_ctx, root.into()).unwrap().to_string();
