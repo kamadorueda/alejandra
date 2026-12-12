@@ -27,6 +27,7 @@ name = "alejandra_cli"
 version = "5.0.0"
 dependencies = [
  "alejandra",
+ "alejandra_lint",
  "clap",
  "futures",
  "ignore",
@@ -36,6 +37,15 @@ dependencies = [
  "rustls",
  "toml",
  "ureq",
+]
+
+[[package]]
+name = "alejandra_lint"
+version = "5.0.0"
+dependencies = [
+ "pretty_assertions",
+ "rnix",
+ "rowan",
 ]
 
 [[package]]

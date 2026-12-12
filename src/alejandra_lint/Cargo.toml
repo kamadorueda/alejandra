@@ -1,0 +1,17 @@
+[dependencies]
+rnix = { version = "0.15.1", default-features = false, features = [] }
+rowan = { version = "0.17.0", default-features = false, features = [] }
+
+[dev-dependencies]
+pretty_assertions = "1.3.0"
+
+[package]
+authors = ["Kevin Amado <kamadorueda@gmail.com>"]
+description = "The linter of Alejandra, the Uncompromising Nix Code Formatter"
+edition = "2021"
+license = "Unlicense"
+name = "alejandra_lint"
+readme = "../../README.md"
+repository = "https://github.com/kamadorueda/alejandra"
+rust-version = "1.88"
+version = "5.0.0"
