@@ -24,6 +24,11 @@ pub(crate) struct BuildCtx {
     pub pos_old:                      crate::position::Position,
     pub path:                         String,
     pub vertical:                     bool,
+    /// Byte ranges (start inclusive, end exclusive) of source lines that must
+    /// be kept verbatim and not reformatted, as requested by
+    /// `# alejandra-disable-line` / `# alejandra-disable-start` /
+    /// `# alejandra-disable-end` comments.
+    pub excluded_ranges:              Vec<(u32, u32)>,
     /// Memoizes trial formats made by `utils`, which would otherwise be
     /// repeated (once per ancestor) and make nesting exponential.
     pub trial_cache:                  TrialCache,
@@ -161,12 +166,117 @@ fn add_token(
     builder.token(rowan::SyntaxKind(kind as u16), text);
 }
 
+/// Whether the byte range of `element` lies fully within an excluded range.
+fn is_excluded(build_ctx: &BuildCtx, element: &rnix::SyntaxElement) -> bool {
+    let range = element.text_range();
+    let start: u32 = range.start().into();
+    let end: u32 = range.end().into();
+    build_ctx
+        .excluded_ranges
+        .iter()
+        .any(|(range_start, range_end)| start >= *range_start && end <= *range_end)
+}
+
+/// Emit `element` and all of its descendants verbatim, using their original
+/// source text, so that excluded code is kept exactly as it was written.
+fn emit_verbatim(
+    builder: &mut rowan::GreenNodeBuilder,
+    build_ctx: &mut BuildCtx,
+    element: &rnix::SyntaxElement,
+) {
+    match element {
+        rnix::SyntaxElement::Node(node) => {
+            builder.start_node(rowan::SyntaxKind(node.kind() as u16));
+            for child in node.children_with_tokens() {
+                emit_verbatim(builder, build_ctx, &child);
+            }
+            builder.finish_node();
+        }
+        rnix::SyntaxElement::Token(token) => {
+            let text = token.text();
+            add_token(builder, token.kind(), text);
+            build_ctx.pos_old.update(text);
+        }
+    }
+}
+
+/// Collect every comment token of `node` (and its descendants) as
+/// `(byte_start, byte_end, text)`.
+fn collect_comments(
+    node: &rnix::SyntaxNode,
+    out: &mut Vec<(u32, u32, String)>,
+) {
+    for child in node.children_with_tokens() {
+        match child {
+            rnix::SyntaxElement::Node(node) => collect_comments(&node, out),
+            rnix::SyntaxElement::Token(token) => {
+                if token.kind() == rnix::SyntaxKind::TOKEN_COMMENT {
+                    let range = token.text_range();
+                    out.push((
+                        range.start().into(),
+                        range.end().into(),
+                        token.text().to_string(),
+                    ));
+                }
+            }
+        }
+    }
+}
+
+/// The byte range `[start, end)` of the source line that contains `pos`,
+/// where `end` points just after the line's terminating newline (or the end
+/// of the source).
+fn line_range(code: &str, pos: usize) -> (u32, u32) {
+    let start = code[..pos].rfind('\n').map_or(0, |index| index + 1);
+    let end = code[pos..]
+        .find('\n')
+        .map(|offset| pos + offset + 1)
+        .unwrap_or(code.len());
+    (start as u32, end as u32)
+}
+
+/// Compute the source line ranges that must be kept verbatim, as requested by
+/// `# alejandra-disable-line`, `# alejandra-disable-start` and
+/// `# alejandra-disable-end` comments.
+pub(crate) fn compute_excluded_ranges(
+    code: &str,
+    root: &rnix::SyntaxNode,
+) -> Vec<(u32, u32)> {
+    let mut comments: Vec<(u32, u32, String)> = Vec::new();
+    collect_comments(root, &mut comments);
+
+    let mut ranges: Vec<(u32, u32)> = Vec::new();
+    let mut start_stack: Vec<u32> = Vec::new();
+
+    for (start, _end, text) in comments {
+        let lowered = text.to_ascii_lowercase();
+        let (line_start, line_end) = line_range(code, start as usize);
+
+        if lowered.contains("alejandra-disable-line") {
+            ranges.push((line_start, line_end));
+        } else if lowered.contains("alejandra-disable-start") {
+            start_stack.push(line_start);
+        } else if lowered.contains("alejandra-disable-end") {
+            if let Some(block_start) = start_stack.pop() {
+                ranges.push((block_start, line_end));
+            }
+        }
+    }
+
+    ranges
+}
+
 fn format(
     builder: &mut rowan::GreenNodeBuilder,
     build_ctx: &mut BuildCtx,
     element: &rnix::SyntaxElement,
 ) {
     let kind = element.kind();
+
+    if is_excluded(build_ctx, element) {
+        emit_verbatim(builder, build_ctx, element);
+        return;
+    }
 
     match element {
         rnix::SyntaxElement::Node(node) => {

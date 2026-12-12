@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Selective exclusion of formatting: code on a line containing a
+  `# alejandra-disable-line` comment, or between
+  `# alejandra-disable-start` and `# alejandra-disable-end` comments, is
+  kept verbatim instead of being reformatted.
+  [#292](https://github.com/kamadorueda/alejandra/issues/292)
 - Anonymous usage count: when a run finishes, the CLI sends one tiny count
   (the job, `format` or `check`, the version, your OS family and how many
   files were processed) to `alejandra.kamadorueda.com`.
