@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Alejandra">
+  <title>Alejandra</title>
+  <rect width="512" height="512" rx="112" fill="#0f5f5c"/>
+  <rect x="200" y="64" width="112" height="112" rx="24" fill="#d6b36a"/>
+  <rect x="224" y="160" width="64" height="40" fill="#e8cf94"/>
+  <rect x="120" y="192" width="272" height="256" rx="72" fill="#f6fbf9"/>
+  <rect x="152" y="224" width="40" height="160" rx="20" fill="#bfdcd6"/>
+  <path d="M206 328l44 44 80-96" fill="none" stroke="#0f5f5c" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
