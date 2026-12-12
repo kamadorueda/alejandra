@@ -59,6 +59,13 @@ Add `--compare OTHER_BIN` to count the lines that differ between two formatters.
 
 ## Release process
 
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests
+for the Cargo, Nix flake and VS Code extension dependencies.
+Merging those pull requests is the routine way to update
+dependencies; the manual update in step 1 below is still the
+fallback, and `yarn.lock.nix` still needs to be regenerated
+after a VS Code extension update (also in step 1).
+
 1. Update dependencies with:
 
    ```sh

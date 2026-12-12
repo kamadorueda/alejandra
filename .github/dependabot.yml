@@ -1,0 +1,38 @@
+# Dependabot version updates.
+#
+# One entry per dependency manifest in the repository:
+# - cargo at the root covers the workspace in Cargo.toml
+#   (src/alejandra and src/alejandra_cli, with the root Cargo.lock).
+# - cargo in src/alejandra_wasm covers the wasm crate, which is
+#   excluded from the workspace and has its own Cargo.lock.
+# - nix at the root covers the flake inputs pinned in flake.lock.
+# - npm in integrations/vscode covers the VS Code extension
+#   (package.json with yarn.lock; "npm" is also Dependabot's name
+#   for yarn). After merging one of these pull requests, regenerate
+#   yarn.lock.nix there with `yarn2nix > yarn.lock.nix`
+#   (see the release process in CONTRIBUTING.md).
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  - package-ecosystem: "cargo"
+    directory: "/src/alejandra_wasm"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  - package-ecosystem: "nix"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  - package-ecosystem: "npm"
+    directory: "/integrations/vscode"
+    schedule:
+      interval: "weekly"
+      day: "monday"
