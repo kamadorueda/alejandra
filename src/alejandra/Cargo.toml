@@ -25,7 +25,7 @@ version = "0"
 
 [package]
 authors = ["Kevin Amado <kamadorueda@gmail.com>"]
-description = "Format and lint your Nix code."
+description = "The Uncompromising Nix Code Formatter"
 edition = "2021"
 license = "Unlicense"
 name = "alejandra"

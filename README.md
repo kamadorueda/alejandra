@@ -1,6 +1,6 @@
-<h1 align="center">Alejandra 💅</h1>
+<h1 align="center">Alejandra 💅</h2>
 
-<p align="center">Format and lint your Nix code.</p>
+<p align="center">The Uncompromising Nix Code Formatter</p>
 
 <p align="center">
   <a
@@ -44,13 +44,6 @@
     here
   </a>
 </p>
-
-## Quick look
-
-```bash
-$ alejandra .          # format files in place
-$ alejandra lint .     # find unused code and common mistakes
-```
 
 ## Features
 

@@ -35,7 +35,7 @@ ureq = { version = "3", default-features = false, features = [
 
 [package]
 authors = ["Kevin Amado <kamadorueda@gmail.com>"]
-description = "Format and lint your Nix code."
+description = "The Uncompromising Nix Code Formatter"
 edition = "2021"
 license = "Unlicense"
 name = "alejandra_cli"
