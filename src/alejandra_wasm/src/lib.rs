@@ -30,9 +30,50 @@ pub fn format(
     }
 }
 
+/// Lints `source` and returns the problems as a JSON array:
+/// `[{"rule", "message", "line", "column", "fixable"}]`.
+#[wasm_bindgen]
+pub fn lint(source: String) -> Result<String, String> {
+    let diagnostics = alejandra_lint::lint(&source)?;
+    let items: Vec<serde_json::Value> = diagnostics
+        .iter()
+        .map(|d| {
+            let (line, column) = d.line_and_column(&source);
+            serde_json::json!({
+                "rule": d.rule,
+                "message": d.message,
+                "line": line,
+                "column": column,
+                "fixable": d.fix.is_some(),
+            })
+        })
+        .collect();
+    Ok(serde_json::Value::Array(items).to_string())
+}
+
+/// Applies the safe fixes of the linter and returns the new code.
+#[wasm_bindgen]
+pub fn lint_fix(source: String) -> Result<String, String> {
+    alejandra_lint::fix(&source).map(|(fixed, _)| fixed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::format;
+    use super::lint;
+    use super::lint_fix;
+
+    #[test]
+    fn lint_reports_unused_binding() {
+        let json = lint("let a = 1; in 2".to_owned()).unwrap();
+        assert!(json.contains("unused-binding"));
+        assert!(json.contains("\"fixable\":true"));
+    }
+
+    #[test]
+    fn lint_fix_removes_unused_binding() {
+        assert_eq!(lint_fix("let a = 1; in 2".to_owned()).unwrap(), "2");
+    }
 
     #[test]
     fn format_propagates_invalid_nix_error_with_path() {
