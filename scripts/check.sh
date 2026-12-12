@@ -66,6 +66,9 @@ git ls-files -z '*.nix' \
 if [ -n "$nixpkgs" ]; then
   step nixpkgs
   scripts/check-nixpkgs.sh --formatter "$bin" --nixpkgs "$nixpkgs"
+
+  step "lint nixpkgs"
+  scripts/check-lint-nixpkgs.sh --linter "$bin" --nixpkgs "$nixpkgs"
 fi
 
 # Best effort: the coverage is measured and uploaded only on runners that
