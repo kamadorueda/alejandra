@@ -98,6 +98,53 @@ fn github_format() {
 }
 
 #[test]
+fn sarif_format() {
+    let run = lint(&["-", "--format", "sarif", "-q"], Some("x\n"));
+    assert_eq!(run.code, 2);
+    let version = env!("CARGO_PKG_VERSION");
+    let rules = [
+        "unused-binding",
+        "unused-argument",
+        "undefined-variable",
+        "duplicate-attribute",
+        "empty-let-in",
+        "unquoted-uri",
+        "legacy-let",
+        "deprecated-to-path",
+        "fetch-fake-hash",
+        "fetch-weak-hash",
+        "fetch-no-hash",
+        "fetch-git-no-rev",
+    ]
+    .iter()
+    .map(|rule| format!("{{\"id\":\"{rule}\"}}"))
+    .collect::<Vec<_>>()
+    .join(",");
+    assert_eq!(
+        run.stdout,
+        format!(
+            "{{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\
+             \"version\":\"2.1.0\",\"runs\":[{{\"tool\":{{\"driver\":{{\
+             \"name\":\"alejandra\",\"version\":\"{version}\",\
+             \"informationUri\":\"https://github.com/kamadorueda/alejandra\",\
+             \"rules\":[{rules}]}}}},\"results\":[{{\
+             \"ruleId\":\"undefined-variable\",\"level\":\"warning\",\
+             \"message\":{{\"text\":\"`x` is not defined\"}},\
+             \"locations\":[{{\"physicalLocation\":{{\"artifactLocation\":{{\
+             \"uri\":\"<stdin>\"}},\"region\":{{\"startLine\":1,\
+             \"startColumn\":1}}}}}}]}}]}}]}}\n"
+        )
+    );
+}
+
+#[test]
+fn sarif_format_without_problems_has_empty_results() {
+    let run = lint(&["-", "--format", "sarif", "-q"], Some("1\n"));
+    assert_eq!(run.code, 0);
+    assert!(run.stdout.contains("\"results\":[]"));
+}
+
+#[test]
 fn pragma_silences_a_rule() {
     let run =
         lint(&["-", "-q"], Some("# alejandra: ignore undefined-variable\nx\n"));

@@ -17,6 +17,8 @@ enum Format {
     Json,
     /// Annotations that GitHub Actions show on the changed lines.
     Github,
+    /// SARIF 2.1.0, for GitHub code scanning and other security tools.
+    Sarif,
 }
 
 /// Finds problems in Nix code.
@@ -165,6 +167,38 @@ fn github_escape(text: &str, property: bool) -> String {
     out
 }
 
+/// The path as the URI that SARIF wants.
+fn sarif_uri(path: &str) -> String {
+    let mut out = String::new();
+    for character in path.replace('\\', "/").chars() {
+        match character {
+            ' ' => out.push_str("%20"),
+            '%' => out.push_str("%25"),
+            '#' => out.push_str("%23"),
+            '?' => out.push_str("%3F"),
+            character => out.push(character),
+        }
+    }
+    out
+}
+
+fn sarif_document(results: &[String]) -> String {
+    let rules: Vec<String> = alejandra_lint::RULES
+        .iter()
+        .map(|rule| format!("{{\"id\":{}}}", json_string(rule)))
+        .collect();
+    format!(
+        "{{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\
+         \"version\":\"2.1.0\",\"runs\":[{{\"tool\":{{\"driver\":{{\
+         \"name\":\"alejandra\",\"version\":{},\"informationUri\":\
+         \"https://github.com/kamadorueda/alejandra\",\"rules\":[{}]}}}},\
+         \"results\":[{}]}}]}}",
+        json_string(env!("CARGO_PKG_VERSION")),
+        rules.join(","),
+        results.join(","),
+    )
+}
+
 pub(crate) fn main(arguments: Vec<String>) -> ! {
     let args = LintArgs::parse_from(
         std::iter::once("alejandra lint".to_string()).chain(arguments),
@@ -231,6 +265,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
     let mut fixed_count = 0;
     let mut errors = Vec::new();
     let mut json_items = Vec::new();
+    let mut sarif_items = Vec::new();
 
     for result in &results {
         fixed_count += result.fixed;
@@ -257,6 +292,17 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
                     github_escape(problem.rule, true),
                     github_escape(&problem.message, false),
                 ),
+                Format::Sarif => sarif_items.push(format!(
+                    "{{\"ruleId\":{},\"level\":\"warning\",\"message\":{{\"\
+                     text\":{}}},\"locations\":[{{\"physicalLocation\":{{\"\
+                     artifactLocation\":{{\"uri\":{}}},\"region\":{{\"\
+                     startLine\":{},\"startColumn\":{}}}}}}}]}}",
+                    json_string(problem.rule),
+                    json_string(&problem.message),
+                    json_string(&sarif_uri(&result.path)),
+                    problem.line,
+                    problem.column,
+                )),
                 Format::Json => json_items.push(format!(
                     "{{\"path\":{},\"line\":{},\"column\":{},\"rule\":{},\"\
                      message\":{},\"fixable\":{}}}",
@@ -272,6 +318,9 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
     }
     if matches!(args.format, Format::Json) {
         println!("[{}]", json_items.join(","));
+    }
+    if matches!(args.format, Format::Sarif) {
+        println!("{}", sarif_document(&sarif_items));
     }
 
     if !errors.is_empty() && verbosity.allows_errors() {

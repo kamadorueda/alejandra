@@ -28,6 +28,10 @@ pub const RULES: &[&str] = &[
     "unquoted-uri",
     "legacy-let",
     "deprecated-to-path",
+    "fetch-fake-hash",
+    "fetch-weak-hash",
+    "fetch-no-hash",
+    "fetch-git-no-rev",
 ];
 
 fn span(range: TextRange) -> (usize, usize) {
@@ -76,6 +80,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_SELECT => {
                 deprecated_to_path(&node, &mut diagnostics);
+            }
+            SyntaxKind::NODE_APPLY => {
+                fetcher_rules(&node, &analysis, &mut diagnostics);
             }
             _ => {}
         }
@@ -712,5 +719,256 @@ fn deprecated_to_path(node: &SyntaxNode, diagnostics: &mut Vec<Diagnostic>) {
             "`builtins.toPath` is deprecated".to_string(),
             None,
         ));
+    }
+}
+
+// Security rules: fetchers
+
+/// Functions that download something, by the last name of the callee
+/// (`fetchurl`, `pkgs.fetchurl`, `builtins.fetchTarball`).
+const FETCHERS: &[&str] = &[
+    "fetchurl",
+    "fetchzip",
+    "fetchgit",
+    "fetchhg",
+    "fetchsvn",
+    "fetchpatch",
+    "fetchpatch2",
+    "fetchFromGitHub",
+    "fetchFromGitLab",
+    "fetchFromGitea",
+    "fetchFromBitbucket",
+    "fetchFromSourcehut",
+    "fetchFromGitiles",
+    "fetchTarball",
+    "fetchGit",
+];
+
+/// The attributes of a fetcher that hold a hash.
+const HASH_ATTRIBUTES: &[&str] =
+    &["hash", "sha256", "sha512", "sha1", "md5", "outputHash"];
+
+const FAKE_HASHES: &[&str] =
+    &["fakeHash", "fakeSha256", "fakeSha512", "fakeSha1", "fakeMd5"];
+
+/// `a`, `a.b.c`. Nothing else (no `or`, no `${}`).
+fn name_path(expr: &ast::Expr) -> Option<Vec<String>> {
+    match expr {
+        ast::Expr::Ident(ident) => {
+            Some(vec![ident.ident_token()?.text().to_string()])
+        }
+        ast::Expr::Select(select) => {
+            if select.default_expr().is_some() {
+                return None;
+            }
+            let mut path = name_path(&select.expr()?)?;
+            for attr in select.attrpath()?.attrs() {
+                path.push(scope::static_name(&attr)?.0);
+            }
+            Some(path)
+        }
+        ast::Expr::Paren(paren) => name_path(&paren.expr()?),
+        _ => None,
+    }
+}
+
+/// The text of a string without `${}`.
+fn plain_string(expr: &ast::Expr) -> Option<String> {
+    let ast::Expr::Str(string) = expr else { return None };
+    let mut content = String::new();
+    for element in string.syntax().children_with_tokens() {
+        match element {
+            NodeOrToken::Node(_) => return None,
+            NodeOrToken::Token(token) => {
+                if token.kind() == SyntaxKind::TOKEN_STRING_CONTENT {
+                    content.push_str(token.text());
+                }
+            }
+        }
+    }
+    Some(content)
+}
+
+/// The value of `name = value;` in a set that is written in the code.
+fn set_attribute(set: &ast::AttrSet, name: &str) -> Option<ast::Expr> {
+    set.entries().find_map(|entry| match entry {
+        ast::Entry::AttrpathValue(entry) => {
+            let attrpath = entry.attrpath()?;
+            let mut attrs = attrpath.attrs();
+            let first = attrs.next()?;
+            (attrs.next().is_none()
+                && scope::static_name(&first).is_some_and(|(n, _)| n == name))
+            .then(|| entry.value())
+            .flatten()
+        }
+        ast::Entry::Inherit(_) => None,
+    })
+}
+
+/// Does the set define `name`, even with `inherit` or `name.x = ...`?
+fn set_defines(set: &ast::AttrSet, name: &str) -> bool {
+    set.entries().any(|entry| match entry {
+        ast::Entry::AttrpathValue(entry) => {
+            entry.attrpath().and_then(|path| path.attrs().next()).is_none_or(
+                |first| {
+                    // a name that Nix computes could be anything
+                    scope::static_name(&first).is_none_or(|(n, _)| n == name)
+                },
+            )
+        }
+        ast::Entry::Inherit(inherit) => inherit.attrs().any(|attr| {
+            scope::static_name(&attr).is_none_or(|(n, _)| n == name)
+        }),
+    })
+}
+
+/// The hash is a placeholder: `lib.fakeHash`, `""`, all zeros.
+fn is_fake_hash(value: &ast::Expr) -> bool {
+    if let Some(path) = name_path(value) {
+        return path
+            .last()
+            .is_some_and(|name| FAKE_HASHES.contains(&name.as_str()));
+    }
+    let Some(text) = plain_string(value) else { return false };
+    if text.is_empty() {
+        return true;
+    }
+    let body = ["sha256-", "sha512-", "sha1-", "md5-"]
+        .iter()
+        .find_map(|prefix| text.strip_prefix(prefix))
+        .unwrap_or(&text);
+    let body = body.trim_end_matches('=');
+    // sha1 has 27 base64 characters, the others more
+    body.len() >= 27
+        && (body.chars().all(|c| c == '0') || body.chars().all(|c| c == 'A'))
+}
+
+fn fetcher_rules(
+    node: &SyntaxNode,
+    analysis: &scope::Analysis,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let Some(apply) = ast::Apply::cast(node.clone()) else { return };
+    let (Some(callee), Some(argument)) = (apply.lambda(), apply.argument())
+    else {
+        return;
+    };
+    let Some(path) = name_path(&callee) else { return };
+    let Some(last) = path.last() else { return };
+    let last = last.as_str();
+    if !FETCHERS.contains(&last) {
+        return;
+    }
+    let shadowed = |name: &str| {
+        analysis.bindings.iter().any(|binding| binding.name == name)
+    };
+    // `builtins.fetchTarball`, or the global `fetchTarball`: the same
+    // function when nothing defines the name in the file. (`fetchurl`
+    // alone is the nixpkgs one, not the builtin.)
+    let is_builtin = match path.as_slice() {
+        [first, _] => first == "builtins" && !shadowed("builtins"),
+        [_] => matches!(last, "fetchTarball" | "fetchGit") && !shadowed(last),
+        _ => false,
+    };
+
+    let argument = {
+        let mut argument = argument;
+        while let ast::Expr::Paren(paren) = &argument {
+            let Some(inner) = paren.expr() else { return };
+            argument = inner;
+        }
+        argument
+    };
+    let set = match &argument {
+        ast::Expr::AttrSet(set) if set.rec_token().is_none() => Some(set),
+        _ => None,
+    };
+
+    if let Some(set) = set {
+        for name in HASH_ATTRIBUTES {
+            let Some(value) = set_attribute(set, name) else { continue };
+            if is_fake_hash(&value) {
+                diagnostics.push(diagnostic(
+                    "fetch-fake-hash",
+                    value.syntax().text_range(),
+                    format!(
+                        "`{name}` of `{last}` is a placeholder, the download \
+                         is not pinned"
+                    ),
+                    None,
+                ));
+            } else if let Some(text) = plain_string(&value) {
+                let weak = matches!(*name, "md5" | "sha1")
+                    || text.starts_with("md5-")
+                    || text.starts_with("sha1-");
+                // `md5` and `sha1` are weak, but the empty text is a
+                // placeholder and was reported
+                if weak && !text.is_empty() {
+                    diagnostics.push(diagnostic(
+                        "fetch-weak-hash",
+                        value.syntax().text_range(),
+                        format!(
+                            "`{last}` is pinned with a weak hash (md5 or \
+                             sha1), use sha256 or sha512"
+                        ),
+                        None,
+                    ));
+                }
+            }
+        }
+    }
+
+    if !is_builtin {
+        return;
+    }
+    let range = callee.syntax().text_range();
+    match last {
+        "fetchTarball" | "fetchurl" => {
+            // only when we see the whole argument
+            let known = match (&argument, set) {
+                (_, Some(set)) => !set_defines(set, "sha256"),
+                (ast::Expr::Str(_), _) => true,
+                _ => false,
+            };
+            if known {
+                diagnostics.push(diagnostic(
+                    "fetch-no-hash",
+                    range,
+                    format!("`builtins.{last}` without `sha256` is not pinned"),
+                    None,
+                ));
+            }
+        }
+        "fetchGit" => {
+            let remote = |url: &str| {
+                !(url.starts_with(['/', '.', '~'])
+                    || url.starts_with("file:")
+                    || url.starts_with("git+file:")
+                    || url.contains("${"))
+            };
+            let unpinned = match (&argument, set) {
+                (_, Some(set)) => {
+                    !set_defines(set, "rev")
+                        && set_attribute(set, "url")
+                            .and_then(|url| plain_string(&url))
+                            .is_some_and(|url| remote(&url))
+                }
+                (string @ ast::Expr::Str(_), _) => {
+                    plain_string(string).is_some_and(|url| remote(&url))
+                }
+                _ => false,
+            };
+            if unpinned {
+                diagnostics.push(diagnostic(
+                    "fetch-git-no-rev",
+                    range,
+                    "`builtins.fetchGit` without `rev` gets whatever the \
+                     remote has now"
+                        .to_string(),
+                    None,
+                ));
+            }
+        }
+        _ => {}
     }
 }
