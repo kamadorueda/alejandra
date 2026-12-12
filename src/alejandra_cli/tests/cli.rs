@@ -169,6 +169,22 @@ const CASES: &[TestCase] = &[
         ],
         stdin: None,
     },
+    // the `fmt` command is the same as no command
+    TestCase { args: &["fmt", "--help"], stdin: None },
+    TestCase { args: &["fmt"], stdin: Some("[\t]") },
+    TestCase { args: &["fmt", "--check"], stdin: Some("[\t]") },
+    TestCase {
+        args:  &[
+            "fmt",
+            "--check",
+            "tests/inputs",
+            "-e",
+            "tests/inputs/error.nix",
+        ],
+        stdin: None,
+    },
+    // other commands
+    TestCase { args: &["lsp", "--help"], stdin: None },
 ];
 
 #[test]

@@ -226,9 +226,16 @@ GitHub Actions:
 Pre-commit: use the hook `alejandra-lint-system`
 (it needs `alejandra` in the `PATH`).
 
+## Commands
+
+The commands are clap subcommands: `fmt`, `lint`, `check` and `lsp`.
+`alejandra [OPTIONS] [PATHS]` with no command is the same as
+`alejandra fmt [OPTIONS] [PATHS]`. To format a file or directory named
+like a command, write `./lint`.
+
 ## `alejandra check`
 
-`alejandra check [OPTIONS] [PATHS]` runs `alejandra --check` and
+`alejandra check [OPTIONS] [PATHS]` runs `alejandra fmt --check` and
 `alejandra lint` on the same files, one after the other.
 It is the one command for CI.
 It does not change files. Use `alejandra` and `alejandra lint --fix` to fix them.

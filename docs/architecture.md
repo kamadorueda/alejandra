@@ -42,6 +42,16 @@ Order: (a) this config change, (b) extract `alejandra_syntax`,
 (c) add `lint` with the first rule, (d) telemetry and other features
 each in their own change.
 
+## Layout of `alejandra_cli`
+
+One concern per file. Files that only describe or compute things
+(`args.rs`: every option of every command; `verbosity.rs`; `ads`) are kept
+apart from files that do I/O (`fmt.rs`, `lint.rs`, `check.rs`, `lsp.rs`:
+files, threads, stdout, exit codes). `cli.rs` only parses the command line
+with clap and runs the command; there is no manual argument parsing.
+Tests live in `tests/`, not inline. CLI tests are fixtures in
+`tests/inputs*` plus golden output (`output*.txt`, update with `UPDATE=1`).
+
 ## Public API (semver)
 
 Public, changes need a minor or major version:

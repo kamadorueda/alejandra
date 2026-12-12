@@ -1,6 +1,6 @@
 //! `alejandra check`: the format check and the linter, in one command.
 //!
-//! It runs `alejandra --check` and `alejandra lint` on the same files,
+//! It runs `alejandra fmt --check` and `alejandra lint` on the same files,
 //! one after the other, and shows the output of both.
 //! Exit code: 0 if both are clean, 1 if one of them had an error,
 //! 2 if there are files to format or lint problems.
@@ -8,50 +8,7 @@
 use std::process::Command;
 use std::process::Stdio;
 
-use clap::ArgAction;
-use clap::Parser;
-
-/// Check the format and lint the same files.
-///
-/// Runs `alejandra --check` and `alejandra lint`, one after the other.
-/// It does not change files.
-#[derive(Debug, Parser)]
-#[clap(
-    name = "alejandra check",
-    after_help = concat!(
-        "Alejandra check will exit with status code:\n",
-        "  0, if the format is right and there are no lint problems.\n",
-        "  1, if there was an error.\n",
-        "  2, if a file requires formatting, or there is a lint problem.",
-    ),
-    term_width = 80,
-    version
-)]
-struct CheckArgs {
-    /// Files or directories to check.
-    #[clap(multiple_values = true, required = true)]
-    include: Vec<String>,
-
-    /// Files or directories to exclude.
-    #[clap(long, short, multiple_occurrences = true)]
-    exclude: Vec<String>,
-
-    /// Also read the files that .gitignore files ignore.
-    #[clap(long)]
-    no_gitignore: bool,
-
-    /// Path to the format config file (for the format check).
-    #[clap(long, short)]
-    config: Option<String>,
-
-    /// Number of threads to spawn.
-    #[clap(long, short)]
-    threads: Option<u8>,
-
-    /// Print less. Repeat for even less.
-    #[clap(long, short, action = ArgAction::Count)]
-    quiet: u8,
-}
+use crate::args::CheckArgs;
 
 /// The arguments for the format check and for the linter.
 fn split_arguments(args: &CheckArgs) -> (Vec<String>, Vec<String>) {
@@ -108,17 +65,7 @@ fn combine(codes: &[i32]) -> i32 {
     }
 }
 
-pub(crate) fn main(arguments: Vec<String>) -> ! {
-    // A usage error must exit with 1: the code 2 means "problems found".
-    let args = match CheckArgs::try_parse_from(
-        std::iter::once("alejandra check".to_owned()).chain(arguments),
-    ) {
-        Ok(args) => args,
-        Err(error) => {
-            let _ = error.print();
-            std::process::exit(if error.use_stderr() { 1 } else { 0 });
-        }
-    };
+pub(crate) fn main(args: CheckArgs) -> ! {
     if args.include.iter().any(|path| path == "-") {
         eprintln!("alejandra check: cannot read from stdin");
         std::process::exit(1);
@@ -132,9 +79,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
         }
     };
 
-    // A file named `lint` or `check` would be taken as a command:
-    // the format step always gets `--check` first, so nothing changes.
-    let mut format_arguments = vec!["--check".to_owned()];
+    let mut format_arguments = vec!["fmt".to_owned(), "--check".to_owned()];
     format_arguments.extend(format);
     let mut lint_arguments = vec!["lint".to_owned()];
     lint_arguments.extend(lint);
@@ -164,15 +109,14 @@ mod tests {
 
     #[test]
     fn split_options() {
-        let args = CheckArgs::parse_from([
-            "check",
-            "-c",
-            "a.toml",
-            "-e",
-            "x",
-            "--no-gitignore",
-            "src",
-        ]);
+        let args = CheckArgs {
+            include:      strings(&["src"]),
+            exclude:      strings(&["x"]),
+            no_gitignore: true,
+            config:       Some("a.toml".to_owned()),
+            threads:      None,
+            quiet:        0,
+        };
         let (format, lint) = split_arguments(&args);
         assert_eq!(
             format,
