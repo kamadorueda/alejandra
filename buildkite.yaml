@@ -1,0 +1,16 @@
+# Buildkite pipeline. In the Buildkite pipeline settings the only step is:
+#   buildkite-agent pipeline upload buildkite.yaml
+# The agent needs COVERAGE_TOKEN (a Buildkite secret or agent environment hook)
+# or an age key that can decrypt scripts/coverage-token.sops.yaml.
+steps:
+  - label: ":nix: nix flake check"
+    command: nix flake check
+
+  - wait
+
+  # Every build of main measures the coverage and uploads it to Utilarium
+  # Coverage (the README badge). Only main uploads, so branches and pull
+  # requests never change the badge.
+  - label: ":bar_chart: coverage upload"
+    if: build.branch == "main"
+    command: nix run .#coverage
