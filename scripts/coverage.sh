@@ -37,7 +37,7 @@ if [ "${1:-}" = "--if-token" ] && [ -z "$token" ]; then
   exit 0
 fi
 
-cargo tarpaulin --workspace --out Lcov --output-dir coverage
+cargo tarpaulin --engine llvm --workspace --out Lcov --output-dir coverage
 
 if [ -z "$token" ]; then
   echo "No coverage token (COVERAGE_TOKEN), skipping the coverage upload"
