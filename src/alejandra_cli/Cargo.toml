@@ -4,6 +4,7 @@ path = "src/main.rs"
 
 [dependencies]
 alejandra = { path = "../alejandra" }
+alejandra_lint = { path = "../alejandra_lint" }
 clap = { version = "3.2.25", default-features = false, features = [
   "color",
   "derive",

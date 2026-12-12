@@ -161,6 +161,13 @@ fn format_paths(
 }
 
 pub fn main() -> ! {
+    // `alejandra lint ...`. To format a file or directory named `lint`,
+    // write `./lint`.
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if arguments.first().map(String::as_str) == Some("lint") {
+        crate::lint::main(arguments[1..].to_vec());
+    }
+
     let args = CLIArgs::parse();
 
     let in_place = !args.check;
