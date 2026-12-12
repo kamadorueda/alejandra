@@ -226,6 +226,17 @@ GitHub Actions:
 Pre-commit: use the hook `alejandra-lint-system`
 (it needs `alejandra` in the `PATH`).
 
+## `alejandra check`
+
+`alejandra check [OPTIONS] [PATHS]` runs `alejandra --check` and
+`alejandra lint` on the same files, one after the other.
+It is the one command for CI.
+It does not change files. Use `alejandra` and `alejandra lint --fix` to fix them.
+Options: `-e/--exclude`, `--no-gitignore`, `-c/--config` (for the format check),
+`-t/--threads` and `-q`.
+Exit code: 0 if all is clean, 1 if there was an error, 2 if a file requires
+formatting or there is a lint problem (the same code as `--check`).
+
 ## How the rules were checked
 
 For each rule, we ran it on nixpkgs and read what it found.
