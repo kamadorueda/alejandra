@@ -1,83 +1,12 @@
 //! `alejandra lint`
 
-use clap::ArgAction;
-use clap::Parser;
-use clap::ValueEnum;
 use futures::future::RemoteHandle;
 use futures::stream::FuturesUnordered;
 use futures::task::SpawnExt;
 
+use crate::args::LintArgs;
+use crate::args::LintFormat;
 use crate::verbosity::Verbosity;
-
-#[derive(Clone, Copy, Debug, ValueEnum)]
-enum Format {
-    /// One line per problem: `path:line:column: rule: message`.
-    Text,
-    /// A JSON list, for tools.
-    Json,
-    /// Annotations that GitHub Actions show on the changed lines.
-    Github,
-    /// SARIF 2.1.0, for GitHub code scanning and other security tools.
-    Sarif,
-}
-
-/// Finds problems in Nix code.
-///
-/// Alejandra reports a problem only when it is almost sure that it is a real
-/// one, so there are few rules and nothing to configure.
-/// To silence a rule write `# alejandra: ignore rule-name` on the line
-/// before the problem, or at the end of its line.
-#[derive(Debug, Parser)]
-#[clap(
-    name = "alejandra lint",
-    after_help = concat!(
-        "Alejandra lint will exit with status code:\n",
-        "  1, if any error occurs (for example, a file that does not parse).\n",
-        "  2, if any problem is found.\n",
-        "  0, otherwise.",
-    ),
-    term_width = 80,
-    version
-)]
-struct LintArgs {
-    /// Files or directories, or a single "-" (or leave empty) to read stdin.
-    #[clap(multiple_values = true)]
-    include: Vec<String>,
-
-    /// Files or directories to exclude.
-    #[clap(long, short, multiple_occurrences = true)]
-    exclude: Vec<String>,
-
-    /// Also read the files that .gitignore files ignore. By default they
-    /// are skipped, unless named directly.
-    #[clap(long)]
-    no_gitignore: bool,
-
-    /// Fix the problems that have a fix, and write the files in-place.
-    #[clap(long)]
-    fix: bool,
-
-    /// How to print the problems.
-    #[clap(long, value_enum, default_value = "text")]
-    format: Format,
-
-    /// Print the names of all rules, and exit.
-    #[clap(long)]
-    list_rules: bool,
-
-    /// Number of threads to spawn. Defaults to the number of physical CPUs.
-    #[clap(
-        long, short,
-        env = "ALEJANDRA_THREADS",
-        value_parser = clap::value_parser!(u8).range(1..),
-    )]
-    threads: Option<u8>,
-
-    /// Use once to hide informational messages,
-    /// twice to hide error messages.
-    #[clap(long, short, action = ArgAction::Count)]
-    quiet: u8,
-}
 
 struct Problem {
     rule:    &'static str,
@@ -199,11 +128,7 @@ fn sarif_document(results: &[String]) -> String {
     )
 }
 
-pub(crate) fn main(arguments: Vec<String>) -> ! {
-    let args = LintArgs::parse_from(
-        std::iter::once("alejandra lint".to_string()).chain(arguments),
-    );
-
+pub(crate) fn main(args: LintArgs) -> ! {
     if args.list_rules {
         for rule in alejandra_lint::RULES {
             println!("{rule}");
@@ -275,7 +200,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
         for problem in &result.problems {
             problem_count += 1;
             match args.format {
-                Format::Text => println!(
+                LintFormat::Text => println!(
                     "{}:{}:{}: {}: {}{}",
                     result.path,
                     problem.line,
@@ -284,7 +209,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
                     problem.message,
                     if problem.fixable { " (fixable)" } else { "" },
                 ),
-                Format::Github => println!(
+                LintFormat::Github => println!(
                     "::warning file={},line={},col={},title={}::{}",
                     github_escape(&result.path, true),
                     problem.line,
@@ -292,7 +217,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
                     github_escape(problem.rule, true),
                     github_escape(&problem.message, false),
                 ),
-                Format::Sarif => sarif_items.push(format!(
+                LintFormat::Sarif => sarif_items.push(format!(
                     "{{\"ruleId\":{},\"level\":\"warning\",\"message\":{{\"\
                      text\":{}}},\"locations\":[{{\"physicalLocation\":{{\"\
                      artifactLocation\":{{\"uri\":{}}},\"region\":{{\"\
@@ -303,7 +228,7 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
                     problem.line,
                     problem.column,
                 )),
-                Format::Json => json_items.push(format!(
+                LintFormat::Json => json_items.push(format!(
                     "{{\"path\":{},\"line\":{},\"column\":{},\"rule\":{},\"\
                      message\":{},\"fixable\":{}}}",
                     json_string(&result.path),
@@ -316,10 +241,10 @@ pub(crate) fn main(arguments: Vec<String>) -> ! {
             }
         }
     }
-    if matches!(args.format, Format::Json) {
+    if matches!(args.format, LintFormat::Json) {
         println!("[{}]", json_items.join(","));
     }
-    if matches!(args.format, Format::Sarif) {
+    if matches!(args.format, LintFormat::Sarif) {
         println!("{}", sarif_document(&sarif_items));
     }
 

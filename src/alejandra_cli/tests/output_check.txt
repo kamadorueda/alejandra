@@ -4,8 +4,8 @@ stdout:
   alejandra-check 5.0.0
   Check the format and lint the same files.
   
-  Runs `alejandra --check` and `alejandra lint`, one after the other. It does not
-  change files.
+  Runs `alejandra fmt --check` and `alejandra lint`, one after the other. It does
+  not change files.
   
   USAGE:
       alejandra check [OPTIONS] <INCLUDE>...

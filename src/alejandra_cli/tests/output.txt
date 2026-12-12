@@ -447,3 +447,125 @@ stderr:
   
 
 exit code: Some(0)
+===
+args: ["fmt", "--help"]
+stdout:
+  alejandra-fmt 5.0.0
+  Formats Nix code. It is the default when no command is given.
+  
+  `alejandra fmt [OPTIONS] [INCLUDE]...` is the same as `alejandra [OPTIONS]
+  [INCLUDE]...`.
+  
+  USAGE:
+      alejandra fmt [OPTIONS] [INCLUDE]...
+  
+  ARGS:
+      <INCLUDE>...
+              Files or directories, or a single "-" (or leave empty) to format
+              stdin
+  
+  OPTIONS:
+      -c, --check
+              Check if the input is already formatted and disable writing in-place
+              the modified content
+  
+          --config <CONFIG>
+              Path to a config file. If not provided, it'll default to
+              `alejandra.toml` in the current directory. If not found, it'll use
+              the default style
+              
+              [env: ALEJANDRA_CONFIG=]
+  
+      -e, --exclude <EXCLUDE>
+              Files or directories to exclude from formatting
+  
+      -h, --help
+              Print help information
+  
+          --no-gitignore
+              Also format the files that .gitignore files ignore. By default they
+              are skipped, unless named directly
+  
+      -q, --quiet
+              Use once to hide informational messages, twice to hide error
+              messages
+  
+      -t, --threads <THREADS>
+              Number of formatting threads to spawn. Defaults to the number of
+              physical CPUs
+              
+              [env: ALEJANDRA_THREADS=1]
+  
+      -V, --version
+              Print version information
+  
+  Alejandra will exit with status code:
+    1, if any error occurs.
+    2, if --check was used and any file requires formatting.
+    0, otherwise.
+  
+  Anonymous usage count:
+  Alejandra sends one anonymous count when a run finishes: the job
+  (format or check), the Alejandra version, your OS family, and how
+  many files were processed. It never sends file names, paths, code,
+  your user name, hostname or any identifier, and it stores no IP
+  address. It sends nothing inside a Nix build, in CI, or when the
+  network is down, and it never slows or fails a run. Turn it off with
+  ALEJANDRA_NO_TELEMETRY=1 or DO_NOT_TRACK=1.
+
+exit code: Some(0)
+===
+args: ["fmt"]
+stdin: "[\t]"
+stdout:
+  []
+
+stderr:
+  Formatting stdin.
+  Use --help to see all command line options.
+  use --quiet to suppress this and other messages.
+  
+  Success! 1 file was formatted.
+  
+
+exit code: Some(0)
+===
+args: ["fmt", "--check"]
+stdin: "[\t]"
+stdout:
+  []
+
+stderr:
+  Formatting stdin.
+  Use --help to see all command line options.
+  use --quiet to suppress this and other messages.
+  
+  Alert! 1 file requires formatting.
+
+exit code: Some(2)
+===
+args: ["fmt", "--check", "tests/inputs", "-e", "tests/inputs/error.nix"]
+stdout:
+  Requires formatting: tests/inputs/changed.nix
+
+stderr:
+  Checking style in 2 files using 1 thread.
+  
+  
+  Alert! 1 file requires formatting.
+
+exit code: Some(2)
+===
+args: ["lsp", "--help"]
+stdout:
+  alejandra-lsp 5.0.0
+  Starts a language server (LSP) on stdin and stdout
+  
+  USAGE:
+      alejandra lsp
+  
+  OPTIONS:
+      -h, --help       Print help information
+      -V, --version    Print version information
+
+exit code: Some(0)
