@@ -1,1 +1,2 @@
 1:5: unused-binding: `a` is defined in a `let` but never used
+1:15: unused-with: no name of this `with` is used, remove it

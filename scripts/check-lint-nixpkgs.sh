@@ -41,6 +41,11 @@ quiet_rules=(
   fetch-fake-hash
   fetch-weak-hash
   fetch-git-no-rev
+  unused-with
+  useless-rec
+  double-negation
+  identical-operands
+  recursive-binding
 )
 
 while [ $# -gt 0 ]; do

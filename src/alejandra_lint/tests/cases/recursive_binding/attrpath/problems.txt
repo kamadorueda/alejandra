@@ -1,0 +1,2 @@
+1:1: useless-rec: no attribute of this set reads another one, remove `rec`
+2:9: undefined-variable: `b` is not defined

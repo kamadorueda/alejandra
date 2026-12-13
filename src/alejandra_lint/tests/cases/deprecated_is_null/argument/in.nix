@@ -1,0 +1,1 @@
+{ isNull }: isNull 1

@@ -1,0 +1,1 @@
+2:6: undefined-variable: `lib` is not defined

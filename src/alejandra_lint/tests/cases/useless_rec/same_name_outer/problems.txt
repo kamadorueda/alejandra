@@ -1,0 +1,2 @@
+2:3: unused-binding: `a` is defined in a `let` but never used
+4:1: useless-rec: no attribute of this set reads another one, remove `rec`

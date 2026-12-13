@@ -1,0 +1,1 @@
+2:3: recursive-binding: `a = a;` reads itself, it is an infinite recursion

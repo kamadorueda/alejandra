@@ -1,0 +1,1 @@
+2:19: useless-rec: no attribute of this set reads another one, remove `rec`
