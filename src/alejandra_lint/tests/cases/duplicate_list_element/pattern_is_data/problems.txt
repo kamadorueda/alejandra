@@ -1,0 +1,4 @@
+1:3: undefined-variable: `red` is not defined
+1:7: undefined-variable: `green` is not defined
+1:13: undefined-variable: `red` is not defined
+1:17: undefined-variable: `green` is not defined

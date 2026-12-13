@@ -1,0 +1,2 @@
+1:1: undefined-variable: `lib` is not defined
+1:12: undefined-variable: `x` is not defined

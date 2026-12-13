@@ -1,0 +1,1 @@
+1:5: deprecated-is-null: `isNull` is deprecated, write `x == null`

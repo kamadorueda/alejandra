@@ -1,0 +1,2 @@
+1:4: deprecated-is-null: `isNull` is deprecated, write `x == null`
+1:11: undefined-variable: `x` is not defined

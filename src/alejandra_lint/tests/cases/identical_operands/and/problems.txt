@@ -1,0 +1,3 @@
+1:1: undefined-variable: `a` is not defined
+1:1: identical-operands: both sides of the operator are the same, one of them is a mistake
+1:6: undefined-variable: `a` is not defined

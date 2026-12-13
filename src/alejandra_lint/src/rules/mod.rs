@@ -10,8 +10,11 @@
 //! share: `comments.rs`, `edits.rs`, `fetchers.rs`, `report.rs`.
 
 mod comments;
+mod deprecated_is_null;
 mod deprecated_to_path;
+mod double_negation;
 mod duplicate_attribute;
+mod duplicate_list_element;
 mod edits;
 mod empty_let_in;
 mod fetch_fake_hash;
@@ -19,12 +22,16 @@ mod fetch_git_no_rev;
 mod fetch_no_hash;
 mod fetch_weak_hash;
 mod fetchers;
+mod identical_operands;
 mod legacy_let;
+mod recursive_binding;
 mod report;
 mod undefined_variable;
 mod unquoted_uri;
 mod unused_argument;
 mod unused_binding;
+mod unused_with;
+mod useless_rec;
 
 use rnix::SyntaxKind;
 use rnix::SyntaxNode;
@@ -46,6 +53,13 @@ pub const RULES: &[&str] = &[
     "fetch-weak-hash",
     "fetch-no-hash",
     "fetch-git-no-rev",
+    "unused-with",
+    "useless-rec",
+    "double-negation",
+    "identical-operands",
+    "deprecated-is-null",
+    "recursive-binding",
+    "duplicate-list-element",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -53,18 +67,45 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
     let analysis = scope::analyze(root);
 
     let mut diagnostics = Vec::new();
-    if !comments::is_generated(&source) {
+    let generated = comments::is_generated(&source);
+    if !generated {
         diagnostics.extend(unused_binding::check(&source, &analysis));
         diagnostics.extend(unused_argument::check(&source, &analysis));
     }
     diagnostics.extend(undefined_variable::check(&analysis));
+    if !generated {
+        diagnostics.extend(unused_with::check(&analysis));
+    }
 
     for node in root.descendants() {
+        // Files that a tool writes are not edited by people
+        let people = !generated;
         match node.kind() {
             SyntaxKind::NODE_ATTR_SET
             | SyntaxKind::NODE_LET_IN
             | SyntaxKind::NODE_LEGACY_LET => {
                 diagnostics.extend(duplicate_attribute::check(&node));
+                diagnostics.extend(recursive_binding::check(&node));
+            }
+            _ => {}
+        }
+        match node.kind() {
+            _ if !people => {}
+            SyntaxKind::NODE_ATTR_SET => {
+                diagnostics.extend(useless_rec::check(&node, &analysis));
+            }
+            SyntaxKind::NODE_BIN_OP => {
+                diagnostics.extend(identical_operands::check_operands(&node));
+            }
+            SyntaxKind::NODE_UNARY_OP => {
+                diagnostics.extend(double_negation::check(&node));
+            }
+            SyntaxKind::NODE_IDENT => {
+                diagnostics
+                    .extend(deprecated_is_null::check_ident(&node, &analysis));
+            }
+            SyntaxKind::NODE_LIST => {
+                diagnostics.extend(duplicate_list_element::check(&node));
             }
             _ => {}
         }
@@ -80,6 +121,7 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_SELECT => {
                 diagnostics.extend(deprecated_to_path::check(&node));
+                diagnostics.extend(deprecated_is_null::check_select(&node));
             }
             SyntaxKind::NODE_APPLY => {
                 if let Some(call) = fetchers::Call::parse(&node, &analysis) {

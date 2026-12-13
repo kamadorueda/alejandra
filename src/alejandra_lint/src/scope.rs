@@ -103,13 +103,24 @@ pub(crate) struct Analysis {
     pub undefined: Vec<(String, TextRange)>,
     /// Every use of every name.
     pub all_uses:  Vec<(String, TextRange)>,
+    /// Every `with`, and whether any name may come from it.
+    pub withs:     Vec<WithScope>,
+}
+
+#[derive(Debug)]
+pub(crate) struct WithScope {
+    pub node: SyntaxNode,
+    /// A name that no `let`, function or global defines is read inside the
+    /// body, so it may come from this `with`.
+    pub used: bool,
 }
 
 enum Frame {
     /// The names, and whether other names that we cannot know are defined
     /// too (`${expr}` in a `rec` set or `let`).
     Lexical(HashMap<String, usize>, bool),
-    With,
+    /// Index in `Analysis::withs`
+    With(usize),
 }
 
 struct Walker {
@@ -247,7 +258,11 @@ impl Walker {
                     if let Some(namespace) = with.namespace() {
                         self.visit(namespace.syntax());
                     }
-                    self.frames.push(Frame::With);
+                    let id = self.analysis.withs.len();
+                    self.analysis
+                        .withs
+                        .push(WithScope { node: node.clone(), used: false });
+                    self.frames.push(Frame::With(id));
                     if let Some(body) = with.body() {
                         self.visit(body.syntax());
                     }
@@ -287,13 +302,23 @@ impl Walker {
                         inside_with = true;
                     }
                 }
-                Frame::With => inside_with = true,
+                Frame::With(_) => inside_with = true,
             }
         }
 
         if let Some(id) = found {
             self.analysis.bindings[id].uses.push(range);
-        } else if !is_global(name) && !inside_with && self.merged_depth == 0 {
+            return;
+        }
+        if !is_global(name) {
+            // It may come from any `with` around it
+            for frame in &self.frames {
+                if let Frame::With(id) = frame {
+                    self.analysis.withs[*id].used = true;
+                }
+            }
+        }
+        if !is_global(name) && !inside_with && self.merged_depth == 0 {
             self.analysis.undefined.push((name.to_string(), range));
         }
     }

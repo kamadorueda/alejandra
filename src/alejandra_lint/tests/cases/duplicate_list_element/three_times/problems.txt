@@ -1,0 +1,3 @@
+1:3: undefined-variable: `a` is not defined
+1:5: undefined-variable: `a` is not defined
+1:7: undefined-variable: `a` is not defined

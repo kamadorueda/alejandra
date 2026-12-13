@@ -133,6 +133,74 @@ Has a fix: it puts the URL in a string.
 
 `builtins.toPath`. The Nix manual says it is deprecated. No fix.
 
+### `unused-with`
+
+A `with` that none of the names of its body can come from.
+
+```nix
+{ lib, ... }:
+with lib; # unused-with
+{ a = 1; }
+```
+
+Has a fix: it removes the `with`, unless a comment would be lost.
+Nix looks for a name in `let`, functions and globals before it looks in a
+`with`, so a `with` is used only by the names that nothing else defines.
+`with pkgs; [ ]` (an empty list or set, a place that waits for a first element)
+and generated files are not reported.
+
+### `useless-rec`
+
+A `rec { }` set where no attribute reads another one.
+
+```nix
+stdenv.mkDerivation rec { # useless-rec
+  pname = "a";
+  version = "1";
+}
+```
+
+Has a fix: it removes `rec`. `rec` makes the code harder to read and allows an
+infinite recursion later, so it is better to write it when it is needed.
+Not reported: sets with names that are computed (`${x} = 1;`), sets with
+`__overrides`, and a set that Nix merges with other definitions of the same
+attribute.
+
+### `duplicate-list-element`
+
+A name that is written twice in a list.
+
+```nix
+[ pkgs.git pkgs.curl pkgs.git ] # the second pkgs.git
+```
+
+No fix. It is reported when exactly one name is repeated, and only twice.
+A list where more names are repeated (colors, a table) is data, where
+a repeated name can be on purpose, and a list with strings is often the
+arguments of a command, so those are not reported. `true`, `false` and `null`
+are not names.
+
+### `deprecated-is-null`
+
+`isNull x` and `builtins.isNull x`. The Nix manual says that the function is
+deprecated: write `x == null`. No fix. Not reported when the file defines
+`isNull` itself.
+
+### `double-negation`
+
+`!!x` (and `!(!x)`) is `x`. No fix.
+
+### `identical-operands`
+
+`a && a`, `a || a` and `a -> a`, with a name or a selection of names
+on both sides. One of the two is a mistake. No fix.
+
+### `recursive-binding`
+
+`a = a;` in a `let` or a `rec` set. It reads itself, which is an infinite
+recursion. No fix. In a set without `rec` the right side is the `a` of the
+outside, so it is fine.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they

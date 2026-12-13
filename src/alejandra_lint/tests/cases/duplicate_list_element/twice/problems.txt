@@ -1,0 +1,1 @@
+4:3: duplicate-list-element: `pkgs.a` is already in this list
