@@ -276,6 +276,7 @@ Thank you ❤️
 [David Hauer](https://github.com/DavHau),
 [esf](https://github.com/exscientiafortis),
 [Fabian Möller](https://github.com/B4dM4n),
+[Flavio Martil](https://github.com/flaviomartil),
 [Florian Finkernagel](https://github.com/TyberiusPrime),
 [Jamie Quigley](https://github.com/Sciencentistguy),
 [Joachim Ernst](https://github.com/0x4A6F),
