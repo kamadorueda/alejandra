@@ -1478,9 +1478,9 @@ open@^11.0.0:
     wsl-utils "^1.0.0"
 
 ovsx@*:
-  version "1.4.0"
-  resolved "https://registry.yarnpkg.com/ovsx/-/ovsx-1.4.0.tgz#5a36bc3072a055d159b0e004c266fd50adebca77"
-  integrity sha512-QrbKEXh9EEaDfZ8kojxtsRkJTXXdhX4zH3gweANSbonDlMF69vDjLm0cYQFQOExlVAQ+0A0F5CATawTG/iN4iw==
+  version "1.5.0"
+  resolved "https://registry.yarnpkg.com/ovsx/-/ovsx-1.5.0.tgz#2bdce389ab629958b6b9544fb7ed470c0a9dcdef"
+  integrity sha512-ohEnUIrsZEGpbGs3yCIKo8ltMDOLZNy+P8SOV+g4IZzpBFojm1xA3X/TMnNb/sYULOLXFraYSTY2nflat0fgmQ==
   dependencies:
     "@inquirer/prompts" "^7.10.1"
     "@vscode/vsce" "^4.0.0"
