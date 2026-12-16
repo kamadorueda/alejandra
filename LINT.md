@@ -201,6 +201,13 @@ on both sides. One of the two is a mistake. No fix.
 recursion. No fix. In a set without `rec` the right side is the `a` of the
 outside, so it is fine.
 
+### `empty-inherit`
+
+`inherit;` and `inherit (x);`. They have no names, so they define nothing.
+
+Has a fix: it removes the statement, unless a comment is next to it.
+It is usually what is left after someone removed the last name.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they

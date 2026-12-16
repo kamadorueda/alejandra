@@ -16,6 +16,7 @@ mod double_negation;
 mod duplicate_attribute;
 mod duplicate_list_element;
 mod edits;
+mod empty_inherit;
 mod empty_let_in;
 mod fetch_fake_hash;
 mod fetch_git_no_rev;
@@ -60,6 +61,7 @@ pub const RULES: &[&str] = &[
     "deprecated-is-null",
     "recursive-binding",
     "duplicate-list-element",
+    "empty-inherit",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -106,6 +108,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_LIST => {
                 diagnostics.extend(duplicate_list_element::check(&node));
+            }
+            SyntaxKind::NODE_INHERIT => {
+                diagnostics.extend(empty_inherit::check(&source, &node));
             }
             _ => {}
         }
