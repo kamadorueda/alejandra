@@ -326,6 +326,27 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("duplicate-list-element", "{ a = [ 1 ]; b = [ 1 ]; }"),
     ("duplicate-list-element", "[ [ 1 ] ] ++ [ [ 1 ] ]"),
     ("duplicate-list-element", "f [ a ] [ a ]"),
+    // empty-inherit
+    ("empty-inherit", "{ inherit a; }"),
+    ("empty-inherit", "let a = 1; in { inherit (x) a; }"),
+    ("empty-inherit", "let inherit (builtins) map; in map"),
+    // duplicate-argument
+    ("duplicate-argument", "{ a, b, ... }: a"),
+    ("duplicate-argument", "a: b: a"),
+    ("duplicate-argument", "x@{ a, b }: [ x a b ]"),
+    // non-bool-condition
+    ("non-bool-condition", "x: if x then 1 else 2"),
+    ("non-bool-condition", "x: if x == \"a\" then 1 else 2"),
+    ("non-bool-condition", "x: assert x != null; x"),
+    ("non-bool-condition", "x: y: x && y || !x"),
+    // redundant-with
+    ("redundant-with", "with a; b"),
+    ("redundant-with", "with a; with b; c"),
+    ("redundant-with", "with a; [ (with a; x) ]"),
+    // overridden-attribute
+    ("overridden-attribute", "{ a = 1; } // { b = 2; }"),
+    ("overridden-attribute", "x: x // { a = 1; }"),
+    ("overridden-attribute", "{ a = 1; } // x"),
 ];
 
 #[test]
