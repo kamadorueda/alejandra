@@ -218,6 +218,21 @@ No fix. The rule finds the error before Nix does, for example in a file that
 nobody evaluates yet. `a: a:` is fine for Nix (the inner `a` hides the outer one), so it is not
 reported.
 
+### `non-bool-condition`
+
+A string, number, path, list, set or function that is written where Nix needs
+a boolean: the condition of `if` and `assert`, and the operands of `!`, `&&`,
+`||` and `->`.
+
+```nix
+if "false" then 1 else 2 # non-bool-condition: a string is always an error
+```
+
+No fix. Nix stops with a type error every time it reads such a condition.
+The usual mistake is a string from an option (`"false"`) or a number (`1`).
+Only what is written in the code is reported: Alejandra does not know the type
+of a variable or of a call.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they

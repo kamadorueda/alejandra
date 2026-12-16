@@ -1,0 +1,2 @@
+1:5: non-bool-condition: this is a string, but Nix needs a boolean here
+1:17: non-bool-condition: this is a number, but Nix needs a boolean here

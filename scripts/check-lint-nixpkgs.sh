@@ -48,6 +48,7 @@ quiet_rules=(
   recursive-binding
   empty-inherit
   duplicate-argument
+  non-bool-condition
 )
 
 while [ $# -gt 0 ]; do
