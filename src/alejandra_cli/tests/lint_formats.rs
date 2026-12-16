@@ -139,7 +139,8 @@ fn github_has_one_command_per_problem() {
 #[test]
 fn columns_count_characters_and_lines_do_not_depend_on_line_endings() {
     let lf = lint(&["-", "--format", "json"], "[\n  \"ñandú 🦀\" x\n]\n");
-    let crlf = lint(&["-", "--format", "json"], "[\r\n  \"ñandú 🦀\" x\r\n]\r\n");
+    let crlf =
+        lint(&["-", "--format", "json"], "[\r\n  \"ñandú 🦀\" x\r\n]\r\n");
     for run in [lf, crlf] {
         let items: Value = serde_json::from_str(&run.stdout).unwrap();
         assert_eq!(items[0]["line"], 2);
