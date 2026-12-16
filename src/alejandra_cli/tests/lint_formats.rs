@@ -16,7 +16,6 @@ struct Run {
 fn lint(args: &[&str], stdin: &str) -> Run {
     let mut child = Command::new(env!("CARGO_BIN_EXE_alejandra"))
         .env("ALEJANDRA_THREADS", "1")
-        .env("ALEJANDRA_NO_TELEMETRY", "1")
         .arg("lint")
         .args(args)
         .arg("-q")
@@ -174,7 +173,6 @@ fn fix_keeps_crlf_and_unicode() {
     .unwrap();
 
     let output = Command::new(env!("CARGO_BIN_EXE_alejandra"))
-        .env("ALEJANDRA_NO_TELEMETRY", "1")
         .args(["lint", "--fix", "-q"])
         .arg(&path)
         .output()

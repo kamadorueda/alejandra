@@ -10,7 +10,6 @@ use futures::task::SpawnExt;
 
 use crate::ads::random_ad;
 use crate::args::FormatArgs;
-use crate::telemetry;
 use crate::verbosity::Verbosity;
 
 #[derive(Clone)]
@@ -158,18 +157,6 @@ pub(crate) fn main(args: FormatArgs) -> ! {
         }
 
         std::process::exit(1);
-    }
-
-    // One anonymous count per finished run; stdin runs (editors) send none.
-    if !matches!(&include[..], &[] | &["-"]) {
-        telemetry::job_done(
-            if in_place {
-                telemetry::Job::Format
-            } else {
-                telemetry::Job::Check
-            },
-            formatted_paths.len(),
-        );
     }
 
     let changed = formatted_paths
