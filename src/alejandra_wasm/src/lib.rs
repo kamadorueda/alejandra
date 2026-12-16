@@ -57,11 +57,26 @@ pub fn lint_fix(source: String) -> Result<String, String> {
     alejandra_lint::fix(&source).map(|(fixed, _)| fixed)
 }
 
+/// The names of all the lint rules, as a JSON array of strings.
+#[wasm_bindgen]
+pub fn lint_rules() -> String {
+    serde_json::json!(alejandra_lint::RULES).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::format;
     use super::lint;
     use super::lint_fix;
+    use super::lint_rules;
+
+    #[test]
+    fn lint_rules_lists_every_rule() {
+        let rules: Vec<String> =
+            serde_json::from_str(&lint_rules()).unwrap();
+        assert_eq!(rules.len(), alejandra_lint::RULES.len());
+        assert!(rules.iter().any(|rule| rule == "unused-binding"));
+    }
 
     #[test]
     fn lint_reports_unused_binding() {
