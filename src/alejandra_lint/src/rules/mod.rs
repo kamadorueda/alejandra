@@ -26,6 +26,7 @@ mod fetch_weak_hash;
 mod fetchers;
 mod identical_operands;
 mod legacy_let;
+mod non_bool_condition;
 mod recursive_binding;
 mod report;
 mod undefined_variable;
@@ -64,6 +65,7 @@ pub const RULES: &[&str] = &[
     "duplicate-list-element",
     "empty-inherit",
     "duplicate-argument",
+    "non-bool-condition",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -100,9 +102,11 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_BIN_OP => {
                 diagnostics.extend(identical_operands::check_operands(&node));
+                diagnostics.extend(non_bool_condition::check(&node));
             }
             SyntaxKind::NODE_UNARY_OP => {
                 diagnostics.extend(double_negation::check(&node));
+                diagnostics.extend(non_bool_condition::check(&node));
             }
             SyntaxKind::NODE_IDENT => {
                 diagnostics
@@ -122,6 +126,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
         match node.kind() {
             SyntaxKind::NODE_LET_IN => {
                 diagnostics.extend(empty_let_in::check(&node));
+            }
+            SyntaxKind::NODE_IF_ELSE | SyntaxKind::NODE_ASSERT => {
+                diagnostics.extend(non_bool_condition::check(&node));
             }
             SyntaxKind::NODE_LITERAL => {
                 diagnostics.extend(unquoted_uri::check(&node));
