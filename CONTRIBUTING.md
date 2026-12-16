@@ -72,8 +72,9 @@ Dependabot (`.github/dependabot.yml`) opens weekly pull requests
 for the Cargo, Nix flake and VS Code extension dependencies.
 Merging those pull requests is the routine way to update
 dependencies; the manual update in step 1 below is still the
-fallback, and `yarn.lock.nix` still needs to be regenerated
-after a VS Code extension update (also in step 1).
+fallback. After a VS Code extension update, set the `hash` of
+`fetchYarnDeps` in `flake.nix` to `lib.fakeHash`, run
+`nix build .#alejandra-vscode-vsix`, and copy the hash it reports.
 
 1. Update dependencies with:
 
@@ -82,7 +83,6 @@ after a VS Code extension update (also in step 1).
    nix flake update
    pushd integrations/vscode/
      yarn upgrade
-     yarn2nix > yarn.lock.nix
    popd
    ```
 

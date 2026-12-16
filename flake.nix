@@ -100,7 +100,7 @@
             -not -path './src/alejandra_cli/tests/inputs/*' \
             -not -path './src/alejandra_cli/tests/gitignore/*' \
             -not -path '*/node_modules/*' \
-            -not -name 'yarn.lock.nix' -print0 \
+            -print0 \
             | xargs -0 ${pkgs.alejandra}/bin/alejandra --check --quiet
           touch $out
         '';
@@ -149,7 +149,6 @@
           shfmt
           treefmt
           yarn
-          yarn2nix
         ];
       };
 
@@ -185,12 +184,28 @@
         # pkgsCross.raspberryPi.pkgsStatic.alejandra
       ])
       // {
-        "alejandra-vscode-vsix" = mkYarnPackage {
-          name = "alejandra";
+        "alejandra-vscode-vsix" = stdenv.mkDerivation {
+          pname = "alejandra-vscode-vsix";
+          inherit version;
           src = ./integrations/vscode;
-          packageJSON = ./integrations/vscode/package.json;
-          yarnLock = ./integrations/vscode/yarn.lock;
-          yarnNix = ./integrations/vscode/yarn.lock.nix;
+          offlineCache = fetchYarnDeps {
+            yarnLock = ./integrations/vscode/yarn.lock;
+            hash = "sha256-YbfKBXZchZjev+MUc9v/kBTgg5GcBET3/n6Pfk4mm3k=";
+          };
+          nativeBuildInputs = [
+            yarnConfigHook
+            nodejs
+          ];
+          buildPhase = ''
+            runHook preBuild
+            node_modules/.bin/vsce package --no-dependencies --out alejandra.vsix
+            runHook postBuild
+          '';
+          installPhase = ''
+            runHook preInstall
+            install -Dm444 alejandra.vsix $out/alejandra.vsix
+            runHook postInstall
+          '';
         };
         "check" = writeShellApplication {
           name = "check";

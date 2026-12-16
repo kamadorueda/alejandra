@@ -60,7 +60,6 @@ git ls-files -z '*.nix' \
   ':!:src/alejandra/tests/cases/' \
   ':!:src/alejandra_cli/tests/inputs/' \
   ':!:src/alejandra_cli/tests/gitignore/' \
-  ':!:integrations/vscode/yarn.lock.nix' \
   | xargs -0 "$bin" --check --quiet
 
 if [ -n "$nixpkgs" ]; then
