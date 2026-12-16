@@ -28,5 +28,5 @@ pub fn lint(source: &str) -> Result<Vec<Diagnostic>, String> {
 
     let mut diagnostics = rules::run(&root);
     diagnostics.sort_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
-    Ok(pragma::filter(source, diagnostics))
+    Ok(pragma::filter(source, &root, diagnostics))
 }

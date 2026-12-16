@@ -234,3 +234,31 @@ fn fix_respects_pragmas() {
     assert_eq!(count, 2);
     assert!(!fixed.contains("let"), "{fixed:?}");
 }
+
+#[test]
+fn a_hash_before_the_comment_does_not_hide_it() {
+    assert!(rules("[ \"#\" x ] # alejandra: ignore undefined-variable")
+        .is_empty());
+    assert!(rules("[ \"a#b\" \"c#d\" x ] # alejandra: ignore undefined-variable")
+        .is_empty());
+    // Without a pragma it is reported
+    assert_eq!(rules("[ \"#\" x ] # other"), ["undefined-variable"]);
+}
+
+#[test]
+fn a_pragma_inside_a_string_is_not_a_pragma() {
+    assert_eq!(
+        rules("[ \"# alejandra: ignore undefined-variable \" x ]"),
+        ["undefined-variable"]
+    );
+    assert_eq!(
+        rules("''\n# alejandra: ignore undefined-variable\n''\nx"),
+        ["undefined-variable"]
+    );
+    // But a real comment after the string is
+    assert!(rules(
+        "[ \"# alejandra: ignore no-rule \" x ] \
+         # alejandra: ignore undefined-variable"
+    )
+    .is_empty());
+}
