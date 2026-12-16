@@ -3,8 +3,8 @@ name = "alejandra"
 path = "src/main.rs"
 
 [dependencies]
-alejandra = { path = "../alejandra" }
-alejandra_lint = { path = "../alejandra_lint" }
+alejandra = { path = "../alejandra", version = "6" }
+alejandra_lint = { path = "../alejandra_lint", version = "6" }
 clap = { version = "3.2.25", default-features = false, features = [
   "color",
   "derive",
@@ -31,6 +31,7 @@ description = "Format and lint your Nix code."
 edition = "2021"
 license = "Unlicense"
 name = "alejandra_cli"
+readme = "../../README.md"
 repository = "https://github.com/kamadorueda/alejandra"
 rust-version = "1.88"
 version = "6.0.1"
