@@ -7,38 +7,35 @@ use alejandra::config::Config;
 use alejandra::config::Indentation;
 use pretty_assertions::assert_eq;
 
+/// A default config with some fields set (`Config` is `#[non_exhaustive]`).
+fn config(change: impl FnOnce(&mut Config)) -> Config {
+    let mut config = Config::default();
+    change(&mut config);
+    config
+}
+
 fn configs() -> HashMap<&'static str, Config> {
     HashMap::from([
         ("default", Config::default()),
-        ("if-then-on-one-line", Config {
-            if_then_on_one_line: true,
-            ..Default::default()
-        }),
-        ("if-then-on-one-line-and-let-on-new-line", Config {
-            if_then_on_one_line: true,
-            let_on_new_line: true,
-            ..Default::default()
-        }),
-        ("indentation-four-spaces", Config {
-            indentation: Indentation::FourSpaces,
-            ..Default::default()
-        }),
-        ("indentation-tabs", Config {
-            indentation: Indentation::Tabs,
-            ..Default::default()
-        }),
-        ("let-on-new-line", Config {
-            let_on_new_line: true,
-            ..Default::default()
-        }),
-        ("preserve-one-line-attr-sets", Config {
-            preserve_one_line_attr_sets: true,
-            ..Default::default()
-        }),
-        ("space-around-brackets", Config {
-            space_around_brackets: true,
-            ..Default::default()
-        }),
+        ("if-then-on-one-line", config(|c| c.if_then_on_one_line = true)),
+        (
+            "if-then-on-one-line-and-let-on-new-line",
+            config(|c| {
+                c.if_then_on_one_line = true;
+                c.let_on_new_line = true;
+            }),
+        ),
+        (
+            "indentation-four-spaces",
+            config(|c| c.indentation = Indentation::FourSpaces),
+        ),
+        ("indentation-tabs", config(|c| c.indentation = Indentation::Tabs)),
+        ("let-on-new-line", config(|c| c.let_on_new_line = true)),
+        (
+            "preserve-one-line-attr-sets",
+            config(|c| c.preserve_one_line_attr_sets = true),
+        ),
+        ("space-around-brackets", config(|c| c.space_around_brackets = true)),
     ])
 }
 

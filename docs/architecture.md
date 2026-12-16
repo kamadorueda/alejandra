@@ -102,7 +102,6 @@ is a deprecated alias of `--config` (5.1).
 
 ## Decisions
 
-- `Config` and `Indentation` become `#[non_exhaustive]` in 6.0.0, which
-  ships together with the linter (Kevin, admin #2535). Until then, 5.x
-  keeps them as they are.
+- `Config` and `Indentation` are `#[non_exhaustive]` since 6.0.0, which
+  shipped together with the linter.
 - The config change ships as 5.1.0 (additive, with the deprecated alias).
