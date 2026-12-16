@@ -6,6 +6,7 @@
 
 mod diagnostic;
 mod fix;
+mod globals;
 mod pragma;
 mod rules;
 mod scope;
