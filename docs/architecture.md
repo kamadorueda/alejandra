@@ -9,7 +9,8 @@ and what is public API under semver.
 | --- | --- |
 | `alejandra` (`src/alejandra`) | Library. Parses with `rnix`, applies the style rules, returns text. |
 | `alejandra_cli` (`src/alejandra_cli`) | The `alejandra` command: file search, threads, messages, exit codes. |
-| `alejandra_wasm` (`src/alejandra_wasm`) | Web build for the online playground. Not in the workspace build. |
+| `alejandra_lint` (`src/alejandra_lint`) | Library. Parses with `rnix`, runs the lint rules, returns diagnostics and fixes. |
+| `alejandra_wasm` (`src/alejandra_wasm`) | Web build for the online playground. It has `format`, `lint` and `lint_fix`. Not in the workspace build. |
 | `alejandra_pre_commit` (root) | Wrapper package for the pre-commit hook. Not published. |
 
 Inside `alejandra`: `format` (entry points), `config`, `version`
@@ -18,29 +19,14 @@ Inside `alejandra`: `format` (entry points), `config`, `version`
 
 ## Target
 
-Goal: one shared parse step, so a future `alejandra lint` reuses it.
+`alejandra_lint` and `alejandra lint` exist. The formatter and the linter
+parse with `rnix` on their own. They share no code.
 
-1. `alejandra_syntax` (new, small): parse, `Children`, positions, and
-   the `Diagnostic` type (message, byte range, optional fix).
-   Today this code is private in `alejandra`. It moves with no change
-   in behavior.
-2. `alejandra` (library): `format` rules on top of `alejandra_syntax`.
-   Public API stays the same.
-3. `alejandra_lint` (new, later): one rule per file, each rule is a
-   function from syntax tree to `Vec<Diagnostic>`. No dependency on
-   `alejandra` formatting rules. Rule list and research:
-   `docs/linter-research.md` on branch `research-linter`.
-4. `alejandra_cli`: subcommands. `alejandra [PATHS]` stays as it is
-   (format). `alejandra lint [PATHS]` is added later. The existing
-   syntax must keep working, so the subcommand needs a name no path can
-   have, or an explicit `format` subcommand that is optional.
-5. `alejandra_wasm`: unchanged. It may expose `lint` later.
+A shared crate for the parse step (positions, `Children`, `Diagnostic`)
+is not planned for now. Add one only if both crates need the same code.
 
-Steps are small and each one keeps the output of the formatter
-byte-identical (check with `scripts/check-nixpkgs.sh`).
-Order: (a) this config change, (b) extract `alejandra_syntax`,
-(c) add `lint` with the first rule, (d) telemetry and other features
-each in their own change.
+Each change keeps the output of the formatter byte-identical
+(check with `scripts/check-nixpkgs.sh`).
 
 ## Layout of `alejandra_cli`
 
@@ -71,17 +57,19 @@ the source, and the scope analysis) and returns `Vec<Diagnostic>`; it does
 not read files or keep state. What rules share lives in its own file:
 `comments.rs`, `edits.rs` (edits that remove code), `report.rs`.
 `rules/mod.rs` only has the list of rules (`RULES`) and `run`, which calls
-them. `scope.rs`, `pragma.rs` and `fix.rs` are pure too and stay apart from
+them. `scope.rs`, `globals.rs` (the names that Nix defines), `pragma.rs` and `fix.rs` are pure too and stay apart from
 the rules.
 
 Tests live in `tests/`, not in the code, and are table-driven like the
-formatter's (`tests/cases.rs` is the only runner). A case is the folder
+formatter's (`tests/cases.rs` runs the fixtures). A case is the folder
 `tests/cases/<rule>/<case>/` with `in.nix`, `problems.txt` (one diagnostic
 per line, `line:column: rule: message`, empty if there are none), and
 `out.nix` only when `fix` changes the code (`error.txt` instead, for code
 that does not parse). The runner also checks that every fix keeps the code
 valid and is stable. To add a test, add a folder and run `UPDATE=1 cargo
-test`; there are no ad hoc assertions.
+test`. `tests/negative.rs` has code that a rule must not report.
+`tests/docs.rs` checks that `LINT.md`, the fixtures and
+`scripts/check-lint-nixpkgs.sh` list every rule.
 
 ## Public API (semver)
 

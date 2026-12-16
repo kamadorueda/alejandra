@@ -59,6 +59,11 @@ the files that change on the second run and the files whose meaning changes
 according to `nix-instantiate --parse`, and exits with an error if there are any.
 Add `--compare OTHER_BIN` to count the lines that differ between two formatters.
 
+`scripts/check-lint-nixpkgs.sh [--linter BIN] [--nixpkgs DIR] [PATH...]`
+runs `alejandra lint` on a copy of nixpkgs. It exits with an error if a rule
+that had no hit in nixpkgs has one now, or if `lint --fix` leaves a fix
+when it runs a second time. `scripts/check.sh --nixpkgs DIR` runs it too.
+
 # Maintainers zone
 
 ## Release process

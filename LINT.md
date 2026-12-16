@@ -388,7 +388,7 @@ We then removed the kinds of false result that we found (debug helpers, argument
 The security rules find nothing in nixpkgs, apart from one
 `fetchTarball` without `sha256` (`pkgs/development/rocq-modules/mathcomp-word`),
 because its CI refuses those patterns, so they are tested with small examples
-only (`src/alejandra_lint/tests/rules.rs`).
+only (`src/alejandra_lint/tests/cases/`).
 Known limits: files that use `scopedImport` can show false `undefined-variable` results,
 and boilerplate that a tool writes without a header comment can show unused names.
 Use `# alejandra: ignore rule-name` for those.
