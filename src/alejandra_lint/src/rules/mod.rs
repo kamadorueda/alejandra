@@ -27,6 +27,7 @@ mod fetchers;
 mod identical_operands;
 mod legacy_let;
 mod non_bool_condition;
+mod overridden_attribute;
 mod recursive_binding;
 mod redundant_with;
 mod report;
@@ -68,6 +69,7 @@ pub const RULES: &[&str] = &[
     "duplicate-argument",
     "non-bool-condition",
     "redundant-with",
+    "overridden-attribute",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -104,6 +106,7 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_BIN_OP => {
                 diagnostics.extend(identical_operands::check_operands(&node));
+                diagnostics.extend(overridden_attribute::check(&node));
                 diagnostics.extend(non_bool_condition::check(&node));
             }
             SyntaxKind::NODE_UNARY_OP => {
