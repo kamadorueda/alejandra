@@ -1,7 +1,7 @@
 //! The rules.
 //!
 //! A rule is in this directory only if it flags a real issue at least 95% of
-//! the time. See `docs/linter.md`.
+//! the time. See `LINT.md`.
 //!
 //! One file per rule, or per group of rules that read the same thing (the
 //! `fetch_*` rules read a call with `fetchers.rs`). A rule is a pure
@@ -91,58 +91,53 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
         // Files that a tool writes are not edited by people
         let people = !generated;
         match node.kind() {
-            SyntaxKind::NODE_ATTR_SET
-            | SyntaxKind::NODE_LET_IN
-            | SyntaxKind::NODE_LEGACY_LET => {
+            SyntaxKind::NODE_ATTR_SET => {
                 diagnostics.extend(duplicate_attribute::check(&node));
                 diagnostics.extend(recursive_binding::check(&node));
+                if people {
+                    diagnostics.extend(useless_rec::check(&node, &analysis));
+                }
             }
-            _ => {}
-        }
-        match node.kind() {
-            _ if !people => {}
-            SyntaxKind::NODE_ATTR_SET => {
-                diagnostics.extend(useless_rec::check(&node, &analysis));
+            SyntaxKind::NODE_LET_IN => {
+                diagnostics.extend(duplicate_attribute::check(&node));
+                diagnostics.extend(recursive_binding::check(&node));
+                diagnostics.extend(empty_let_in::check(&node));
             }
-            SyntaxKind::NODE_BIN_OP => {
+            SyntaxKind::NODE_LEGACY_LET => {
+                diagnostics.extend(duplicate_attribute::check(&node));
+                diagnostics.extend(recursive_binding::check(&node));
+                diagnostics.extend(legacy_let::check(&node));
+            }
+            SyntaxKind::NODE_BIN_OP if people => {
                 diagnostics.extend(identical_operands::check_operands(&node));
                 diagnostics.extend(overridden_attribute::check(&node));
                 diagnostics.extend(non_bool_condition::check(&node));
             }
-            SyntaxKind::NODE_UNARY_OP => {
+            SyntaxKind::NODE_UNARY_OP if people => {
                 diagnostics.extend(double_negation::check(&node));
                 diagnostics.extend(non_bool_condition::check(&node));
             }
-            SyntaxKind::NODE_IDENT => {
+            SyntaxKind::NODE_IDENT if people => {
                 diagnostics
                     .extend(deprecated_is_null::check_ident(&node, &analysis));
             }
-            SyntaxKind::NODE_LIST => {
+            SyntaxKind::NODE_LIST if people => {
                 diagnostics.extend(duplicate_list_element::check(&node));
             }
-            SyntaxKind::NODE_WITH => {
+            SyntaxKind::NODE_WITH if people => {
                 diagnostics.extend(redundant_with::check(&node));
             }
-            SyntaxKind::NODE_LAMBDA => {
+            SyntaxKind::NODE_LAMBDA if people => {
                 diagnostics.extend(duplicate_argument::check(&node));
             }
-            SyntaxKind::NODE_INHERIT => {
+            SyntaxKind::NODE_INHERIT if people => {
                 diagnostics.extend(empty_inherit::check(&source, &node));
-            }
-            _ => {}
-        }
-        match node.kind() {
-            SyntaxKind::NODE_LET_IN => {
-                diagnostics.extend(empty_let_in::check(&node));
             }
             SyntaxKind::NODE_IF_ELSE | SyntaxKind::NODE_ASSERT => {
                 diagnostics.extend(non_bool_condition::check(&node));
             }
             SyntaxKind::NODE_LITERAL => {
                 diagnostics.extend(unquoted_uri::check(&node));
-            }
-            SyntaxKind::NODE_LEGACY_LET => {
-                diagnostics.extend(legacy_let::check(&node));
             }
             SyntaxKind::NODE_SELECT => {
                 diagnostics.extend(deprecated_to_path::check(&node));
