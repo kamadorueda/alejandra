@@ -233,6 +233,17 @@ The usual mistake is a string from an option (`"false"`) or a number (`1`).
 Only what is written in the code is reported: Alejandra does not know the type
 of a variable or of a call.
 
+### `redundant-with`
+
+A `with` that is the whole body of another `with` with the same names:
+`with lib; with lib; x`.
+
+Has a fix: it removes the inner `with`, unless a comment would be lost.
+Both give Nix the same attributes, so the inner one adds nothing.
+Only a name or a selection of names (`lib`, `pkgs.lib`) is compared, and
+only when nothing is between the two `with`.
+`with a; [ (with a; x) ]` is not reported.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they

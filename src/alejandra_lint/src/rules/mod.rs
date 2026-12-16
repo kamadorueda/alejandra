@@ -28,6 +28,7 @@ mod identical_operands;
 mod legacy_let;
 mod non_bool_condition;
 mod recursive_binding;
+mod redundant_with;
 mod report;
 mod undefined_variable;
 mod unquoted_uri;
@@ -66,6 +67,7 @@ pub const RULES: &[&str] = &[
     "empty-inherit",
     "duplicate-argument",
     "non-bool-condition",
+    "redundant-with",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -114,6 +116,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_LIST => {
                 diagnostics.extend(duplicate_list_element::check(&node));
+            }
+            SyntaxKind::NODE_WITH => {
+                diagnostics.extend(redundant_with::check(&node));
             }
             SyntaxKind::NODE_LAMBDA => {
                 diagnostics.extend(duplicate_argument::check(&node));
