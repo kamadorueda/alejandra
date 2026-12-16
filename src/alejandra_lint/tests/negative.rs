@@ -36,12 +36,10 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("unused-binding", "let { a = 1; body = a; }"),
     (
         "unused-binding",
-        "let\n  a = 1;\n  b = 2;\nin\n{\n  x = a;\n  y = {\n    z = b;\n  };\n}",
+        "let\n  a = 1;\n  b = 2;\nin\n{\n  x = a;\n  y = {\n    z = b;\n  \
+         };\n}",
     ),
-    (
-        "unused-binding",
-        "let a = 1; in # a is used below\n  a",
-    ),
+    ("unused-binding", "let a = 1; in # a is used below\n  a"),
     ("unused-binding", "{ a = 1; }"),
     ("unused-binding", "rec { a = 1; }"),
     // unused-argument
@@ -159,7 +157,10 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("duplicate-attribute", "{ a = 1; \"a b\" = 2; }"),
     ("duplicate-attribute", "{ a = x: { b = 1; b2 = 2; }; }"),
     ("duplicate-attribute", "{ a = [ { b = 1; } { b = 2; } ]; }"),
-    ("duplicate-attribute", "{ a = { b = { c = 1; }; }; d = { b = { c = 1; }; }; }"),
+    (
+        "duplicate-attribute",
+        "{ a = { b = { c = 1; }; }; d = { b = { c = 1; }; }; }",
+    ),
     ("duplicate-attribute", "{ a = { b = 1; }; b = { a = 1; }; }"),
     ("duplicate-attribute", "{ a = f { b = 1; }; a2 = f { b = 1; }; }"),
     ("duplicate-attribute", "{\n  a = 1;\n  # a = 2;\n}"),
@@ -331,10 +332,7 @@ const NEGATIVE: &[(&str, &str)] = &[
 fn negative_cases_are_not_reported() {
     let mut failures = Vec::new();
     for (rule, source) in NEGATIVE {
-        assert!(
-            alejandra_lint::RULES.contains(rule),
-            "unknown rule `{rule}`"
-        );
+        assert!(alejandra_lint::RULES.contains(rule), "unknown rule `{rule}`");
         match lint(source) {
             Err(error) => failures.push(format!("`{source}`: {error}")),
             Ok(diagnostics) => {

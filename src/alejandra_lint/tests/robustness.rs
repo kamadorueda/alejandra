@@ -79,8 +79,8 @@ fn assert_sane(source: &str, diagnostics: &[Diagnostic]) {
 
 /// Everything that has to be true for code that parses.
 fn check_valid_code(source: &str) {
-    let diagnostics = lint(source)
-        .unwrap_or_else(|error| panic!("{error} in {source:?}"));
+    let diagnostics =
+        lint(source).unwrap_or_else(|error| panic!("{error} in {source:?}"));
     assert_sane(source, &diagnostics);
 
     // Lint is deterministic
@@ -410,11 +410,7 @@ fn expr(rng: &mut Rng, depth: usize) -> String {
             let operand = expr(rng, depth);
             format!("({operand} == {operand})")
         }
-        22 => format!(
-            "{{ {} }}.{}",
-            bindings(rng, depth),
-            name(rng)
-        ),
+        22 => format!("{{ {} }}.{}", bindings(rng, depth), name(rng)),
         _ => format!("{}{}", expr(rng, depth), rng.pick(COMMENTS)),
     }
 }
