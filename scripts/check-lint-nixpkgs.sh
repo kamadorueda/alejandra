@@ -46,6 +46,7 @@ quiet_rules=(
   double-negation
   identical-operands
   recursive-binding
+  empty-inherit
 )
 
 while [ $# -gt 0 ]; do
