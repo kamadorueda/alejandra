@@ -1,0 +1,2 @@
+1:18: overridden-attribute: `x` is replaced by the set on the right of `//`, this value is never used
+1:21: overridden-attribute: `b` is replaced by the set on the right of `//`, this value is never used

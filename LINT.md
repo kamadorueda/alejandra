@@ -244,6 +244,22 @@ Only a name or a selection of names (`lib`, `pkgs.lib`) is compared, and
 only when nothing is between the two `with`.
 `with a; [ (with a; x) ]` is not reported.
 
+### `overridden-attribute`
+
+An attribute of a set that is written on the left of `//`, and that the set
+on the right of `//` defines again.
+
+```nix
+{ a = 1; b = 2; } // { a = 3; } # a = 1 is never used
+```
+
+No fix. `//` does not merge: the right side replaces `a` whole
+(`{ a.x = 1; } // { a.y = 2; }` has no `a.x`).
+It is reported only when both sides are sets that are written in the code
+(or a chain of `//` of them), and not when the left set is `rec`, because its
+other attributes can read the old `a`. The attribute is dead code, and often
+the author wanted to keep both values.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they
