@@ -90,6 +90,81 @@ const CASES: &[TestCase] = &[
         stdin: Some("1\n"),
         files: &[],
     },
+    // formats with unicode (columns count characters, not bytes)
+    TestCase {
+        args:  &["lint", "-", "-q"],
+        stdin: Some("[ \"ñandú 🦀\" x ]\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "json", "-q"],
+        stdin: Some("[ \"ñandú 🦀\" x ]\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "github", "-q"],
+        stdin: Some("[ \"ñandú 🦀\" x ]\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "sarif", "-q"],
+        stdin: Some("[ \"ñandú 🦀\" x ]\n"),
+        files: &[],
+    },
+    // formats with CRLF line endings
+    TestCase {
+        args:  &["lint", "-", "-q"],
+        stdin: Some("let\r\n  a = 1;\r\nin\r\nx\r\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "json", "-q"],
+        stdin: Some("let\r\n  a = 1;\r\nin\r\nx\r\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "github", "-q"],
+        stdin: Some("let\r\n  a = 1;\r\nin\r\nx\r\n"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "sarif", "-q"],
+        stdin: Some("let\r\n  a = 1;\r\nin\r\nx\r\n"),
+        files: &[],
+    },
+    // a path with characters that formats have to escape
+    TestCase {
+        args:  &["lint", "tests/inputs_lint/odd", "--format", "json", "-q"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "tests/inputs_lint/odd", "--format", "github", "-q"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "tests/inputs_lint/odd", "--format", "sarif", "-q"],
+        stdin: None,
+        files: &[],
+    },
+    // a file that does not parse is an error in every format
+    TestCase {
+        args:  &["lint", "-", "--format", "json", "-q"],
+        stdin: Some("{ a = ; }"),
+        files: &[],
+    },
+    TestCase {
+        args:  &["lint", "-", "--format", "github"],
+        stdin: Some("{ a = ; }"),
+        files: &[],
+    },
+    // --fix keeps CRLF and unicode
+    TestCase {
+        args:  &["lint", "--fix", "-q", "{tmp}/crlf_fixable.nix"],
+        stdin: None,
+        files: &["crlf_fixable.nix"],
+    },
     // pragmas
     TestCase {
         args:  &["lint", "-", "-q"],
