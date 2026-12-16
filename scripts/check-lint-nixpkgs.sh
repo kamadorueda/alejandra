@@ -50,6 +50,7 @@ quiet_rules=(
   duplicate-argument
   non-bool-condition
   redundant-with
+  overridden-attribute
 )
 
 while [ $# -gt 0 ]; do
