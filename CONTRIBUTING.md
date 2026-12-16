@@ -88,4 +88,7 @@ fallback. After a VS Code extension update, set the `hash` of
 
 1. Update the [changelog](./CHANGELOG.md).
 1. Tag the project with git.
-1. Publish to crates.io.
+1. Publish to crates.io, in this order (each crate needs the one before it
+   on the index): `cargo publish -p alejandra`,
+   `cargo publish -p alejandra_lint`, `cargo publish -p alejandra_cli`.
+   `cargo install alejandra_cli` installs the command line tool.
