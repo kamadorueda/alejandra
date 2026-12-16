@@ -111,7 +111,6 @@ fn cases() {
 
         let mut child = Command::new(env!("CARGO_BIN_EXE_alejandra"))
             .env("ALEJANDRA_THREADS", "1")
-            .env("ALEJANDRA_NO_TELEMETRY", "1")
             .args(case.args.iter().map(|arg| arg.replace("{tmp}", tmp_str)))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

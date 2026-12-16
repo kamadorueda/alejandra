@@ -70,7 +70,6 @@ fn cases() {
         let stdin_data: String = messages.iter().map(frame).collect();
 
         let mut child = Command::new(env!("CARGO_BIN_EXE_alejandra"))
-            .env("ALEJANDRA_NO_TELEMETRY", "1")
             .arg("lsp")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
