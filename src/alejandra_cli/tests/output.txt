@@ -1,7 +1,7 @@
 ===
 args: ["--help"]
 stdout:
-  Alejandra 5.0.0
+  Alejandra 6.0.0
   The Uncompromising Nix Code Formatter
   
   USAGE:
@@ -54,7 +54,7 @@ exit code: Some(0)
 ===
 args: ["--version"]
 stdout:
-  Alejandra 5.0.0
+  Alejandra 6.0.0
 
 exit code: Some(0)
 ===
@@ -456,7 +456,7 @@ exit code: Some(0)
 ===
 args: ["fmt", "--help"]
 stdout:
-  alejandra-fmt 5.0.0
+  alejandra-fmt 6.0.0
   Formats Nix code. It is the default when no command is given.
   
   `alejandra fmt [OPTIONS] [INCLUDE]...` is the same as `alejandra [OPTIONS]
@@ -570,7 +570,7 @@ exit code: Some(2)
 ===
 args: ["lsp", "--help"]
 stdout:
-  alejandra-lsp 5.0.0
+  alejandra-lsp 6.0.0
   Starts a language server (LSP) on stdin and stdout
   
   USAGE:

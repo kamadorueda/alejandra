@@ -7,8 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-16
+
+Alejandra is now a formatter and a linter.
+This is a major release because the default style changed in two places
+(see "Fixed"), the minimum Rust version is now 1.88,
+and `Config` and `Indentation` are `#[non_exhaustive]` (see "Changed").
+Run `alejandra` again on your code, and expect a diff
+in the files that you check with `alejandra --check`.
+
 ### Added
 
+- `alejandra lint`: finds problems in Nix code, with 24 rules
+  (unused names, undefined variables, duplicate attributes and arguments,
+  deprecated syntax and builtins, unpinned downloads, and more).
+  Each rule is a real problem at least 95% of the time, and was run on
+  all of nixpkgs. `--fix` applies the fixes that keep the meaning of the code.
+  Output formats: text, `json`, `github` and `sarif`.
+  Silence a rule with `# alejandra: ignore rule-name`.
+  See [LINT.md](./LINT.md).
+- `alejandra check`: `alejandra fmt --check` and `alejandra lint` in one
+  command, for CI.
+- `alejandra lsp`: a Language Server Protocol server that shows the lint
+  problems, offers their fixes and formats the file.
+- Commands (`fmt`, `lint`, `check`, `lsp`) are clap subcommands.
+  `alejandra [PATHS]` still formats.
+- The online playground (alejandra.kamadorueda.com) shows lint results.
+- `--config` and the `ALEJANDRA_CONFIG` environment variable:
+  the configuration file is now a stable part of the public API.
 - Selective exclusion of formatting: code on a line containing a
   `# alejandra-disable-line` comment, or between
   `# alejandra-disable-start` and `# alejandra-disable-end` comments, is
@@ -22,12 +48,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Turn it off with `ALEJANDRA_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
   See "Privacy" in the README.
 
+### Changed
+
+- `Config` and `Indentation` of the `alejandra` library are
+  `#[non_exhaustive]`, so a new option is not a breaking change any more.
+  Build a `Config` with `Config::default()` and set its fields.
+- The minimum supported Rust version is 1.88.
+- `--experimental-config` is deprecated: it works as an alias of
+  `--config` and prints a warning.
+
 ### Fixed
 
 - A line break after the arguments of a function written as `{ ... }:` is
   kept when another function follows, so chained arguments do not disappear
   at the end of the `}:` line. Empty lines are kept too.
   [#241](https://github.com/kamadorueda/alejandra/issues/241)
+- Multiline binary expressions are formatted as in the rest of the code.
+  [#260](https://github.com/kamadorueda/alejandra/pull/260)
+- `# alejandra: ignore` after a string that has a `#` on the same line
+  works.
 
 ## [5.0.0] - 2026-12-08
 
@@ -904,7 +943,8 @@ Types of changes
 
 ---
 
-[unreleased]: https://github.com/kamadorueda/alejandra/compare/5.0.0...HEAD
+[unreleased]: https://github.com/kamadorueda/alejandra/compare/6.0.0...HEAD
+[6.0.0]: https://github.com/kamadorueda/alejandra/compare/5.0.0...6.0.0
 [5.0.0]: https://github.com/kamadorueda/alejandra/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/kamadorueda/alejandra/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/kamadorueda/alejandra/compare/3.1.0...4.0.0

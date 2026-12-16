@@ -104,7 +104,8 @@ fn in_place_uses_the_config() {
     let dir = TempDir::new("config");
     let path = dir.file("a.nix", "{a = 1;}\n");
 
-    let config = Config { space_around_brackets: true, ..Default::default() };
+    let mut config = Config::default();
+    config.space_around_brackets = true;
     assert!(changed(alejandra::format::in_fs(path.clone(), config, true)));
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ a = 1; }\n");
 
