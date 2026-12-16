@@ -115,8 +115,8 @@ Please visit:
 
 You can download a binary for your platform:
 
-- [aarch64-unknown-linux-musl](https://github.com/kamadorueda/alejandra/releases/download/6.0.0/alejandra-aarch64-unknown-linux-musl)
-- [x86_64-unknown-linux-musl](https://github.com/kamadorueda/alejandra/releases/download/6.0.0/alejandra-x86_64-unknown-linux-musl)
+- [aarch64-unknown-linux-musl](https://github.com/kamadorueda/alejandra/releases/download/6.0.1/alejandra-aarch64-unknown-linux-musl)
+- [x86_64-unknown-linux-musl](https://github.com/kamadorueda/alejandra/releases/download/6.0.1/alejandra-x86_64-unknown-linux-musl)
 
 Make it executable (`$ chmod +x`)
 and run Alejandra with:
@@ -140,13 +140,13 @@ Please visit: [search.nixos.org/packages?query=alejandra](https://search.nixos.o
 - Nix stable:
 
   ```bash
-  $ nix-env -ivf https://github.com/kamadorueda/alejandra/tarball/6.0.0
+  $ nix-env -ivf https://github.com/kamadorueda/alejandra/tarball/6.0.1
   ```
 
 - Nix with [Flakes](https://wiki.nixos.org/wiki/Flakes):
 
   ```bash
-  $ nix profile install github:kamadorueda/alejandra/6.0.0
+  $ nix profile install github:kamadorueda/alejandra/6.0.1
   ```
 
 Then run Alejandra with:
@@ -163,7 +163,7 @@ $ alejandra --help
   let
     alejandra =
       (import (builtins.fetchTarball {
-        url = "https://github.com/kamadorueda/alejandra/tarball/6.0.0";
+        url = "https://github.com/kamadorueda/alejandra/tarball/6.0.1";
         sha256 = "0000000000000000000000000000000000000000000000000000";
       }) {})
       .outPath;
@@ -179,7 +179,7 @@ $ alejandra --help
     inputs = {
       nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-      alejandra.url = "github:kamadorueda/alejandra/6.0.0";
+      alejandra.url = "github:kamadorueda/alejandra/6.0.1";
       alejandra.inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -220,12 +220,6 @@ or the `ALEJANDRA_CONFIG` environment variable in the CLI.
 `--experimental-config` still works as a deprecated alias of `--config`.
 
 You can find a full configuration file and the supported options here: [alejandra.toml](./alejandra.toml).
-
-## Privacy
-
-Alejandra sends one anonymous count when a run finishes: the job (format or check), the Alejandra version, your OS family, and how many files were processed. It never sends file names, paths, code, your user name, hostname or any identifier, and it stores no IP address. It sends nothing inside a Nix build, in CI, or when the network is down, and it never slows or fails a run. Turn it off with ALEJANDRA_NO_TELEMETRY=1 or DO_NOT_TRACK=1.
-
-The count is sent once per run over HTTPS, with a short timeout (a run waits at most 0.4 seconds for it) and no retry. Formatting stdin (editor integrations) sends nothing. The same text is at <https://alejandra.kamadorueda.com/privacy/#cli>.
 
 ## Cool libraries
 

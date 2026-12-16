@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-16
+
+### Removed
+
+- The anonymous usage count that 6.0.0 added: Alejandra does not send any
+  data now. The command line tool no longer makes any network request, and
+  `ALEJANDRA_NO_TELEMETRY` and `DO_NOT_TRACK` have no effect because there is
+  nothing to turn off. The binary is smaller, because the HTTP and TLS
+  libraries are gone.
+  [#597](https://github.com/kamadorueda/alejandra/issues/597)
+
 ## [6.0.0] - 2026-12-16
 
 Alejandra is now a formatter and a linter.
@@ -943,7 +954,8 @@ Types of changes
 
 ---
 
-[unreleased]: https://github.com/kamadorueda/alejandra/compare/6.0.0...HEAD
+[unreleased]: https://github.com/kamadorueda/alejandra/compare/6.0.1...HEAD
+[6.0.1]: https://github.com/kamadorueda/alejandra/compare/6.0.0...6.0.1
 [6.0.0]: https://github.com/kamadorueda/alejandra/compare/5.0.0...6.0.0
 [5.0.0]: https://github.com/kamadorueda/alejandra/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/kamadorueda/alejandra/compare/4.0.0...4.1.0
