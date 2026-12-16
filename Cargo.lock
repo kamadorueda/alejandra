@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "alejandra"
-version = "6.0.0"
+version = "6.0.1"
 dependencies = [
  "mimalloc",
  "pretty_assertions",
@@ -24,7 +24,7 @@ dependencies = [
 
 [[package]]
 name = "alejandra_cli"
-version = "6.0.0"
+version = "6.0.1"
 dependencies = [
  "alejandra",
  "alejandra_lint",
@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "alejandra_lint"
-version = "6.0.0"
+version = "6.0.1"
 dependencies = [
  "pretty_assertions",
  "rnix",
@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "alejandra_pre_commit"
-version = "6.0.0"
+version = "6.0.1"
 dependencies = [
  "alejandra_cli",
 ]
