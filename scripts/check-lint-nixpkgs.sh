@@ -49,6 +49,7 @@ quiet_rules=(
   empty-inherit
   duplicate-argument
   non-bool-condition
+  redundant-with
 )
 
 while [ $# -gt 0 ]; do
