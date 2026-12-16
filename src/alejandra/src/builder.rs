@@ -171,10 +171,9 @@ fn is_excluded(build_ctx: &BuildCtx, element: &rnix::SyntaxElement) -> bool {
     let range = element.text_range();
     let start: u32 = range.start().into();
     let end: u32 = range.end().into();
-    build_ctx
-        .excluded_ranges
-        .iter()
-        .any(|(range_start, range_end)| start >= *range_start && end <= *range_end)
+    build_ctx.excluded_ranges.iter().any(|(range_start, range_end)| {
+        start >= *range_start && end <= *range_end
+    })
 }
 
 /// Emit `element` and all of its descendants verbatim, using their original
