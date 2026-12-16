@@ -9,7 +9,7 @@ with contents:
 repos:
   - repo: https://github.com/kamadorueda/alejandra
     rev: 5.0.0
-    # Choose either the 'alejandra' or 'alejandra-system' hook
+    # Choose the 'alejandra', 'alejandra-nix' or 'alejandra-system' hook
     # depending on what pre-requisites you have:
     hooks:
       # No prerequisites
@@ -20,6 +20,10 @@ repos:
 
       # Requires Alejandra to be previously installed in the system
       - id: alejandra-system
+
+      # Runs `alejandra lint`.
+      # Requires Alejandra to be previously installed in the system
+      - id: alejandra-lint-system
 ```
 
 To use the latest hook, run `pre-commit autoupdate --freeze --repo=https://github.com/kamadorueda/alejandra`.
