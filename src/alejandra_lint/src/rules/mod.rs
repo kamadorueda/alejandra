@@ -13,6 +13,7 @@ mod comments;
 mod deprecated_is_null;
 mod deprecated_to_path;
 mod double_negation;
+mod duplicate_argument;
 mod duplicate_attribute;
 mod duplicate_list_element;
 mod edits;
@@ -62,6 +63,7 @@ pub const RULES: &[&str] = &[
     "recursive-binding",
     "duplicate-list-element",
     "empty-inherit",
+    "duplicate-argument",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -108,6 +110,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_LIST => {
                 diagnostics.extend(duplicate_list_element::check(&node));
+            }
+            SyntaxKind::NODE_LAMBDA => {
+                diagnostics.extend(duplicate_argument::check(&node));
             }
             SyntaxKind::NODE_INHERIT => {
                 diagnostics.extend(empty_inherit::check(&source, &node));

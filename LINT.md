@@ -208,6 +208,16 @@ outside, so it is fine.
 Has a fix: it removes the statement, unless a comment is next to it.
 It is usually what is left after someone removed the last name.
 
+### `duplicate-argument`
+
+A function that has the same argument name twice, as in `{ a, a }:`,
+`a@{ a }:` or `{ a, ... }@a:`. Nix refuses it with
+"duplicate formal function argument".
+
+No fix. The rule finds the error before Nix does, for example in a file that
+nobody evaluates yet. `a: a:` is fine for Nix (the inner `a` hides the outer one), so it is not
+reported.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they
