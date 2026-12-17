@@ -46,7 +46,9 @@ pub(crate) fn rule(
     children.drain_trivia(|element| match element {
         crate::children::Trivia::Comment(text) => comments_before.push(text),
         crate::children::Trivia::Whitespace(text) => {
-            if crate::utils::count_newlines(&text) > 0 {
+            if !build_ctx.config.strict
+                && crate::utils::count_newlines(&text) > 0
+            {
                 newlines = true;
             }
         }

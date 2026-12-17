@@ -19,3 +19,8 @@ preserve_one_line_attr_sets = false # Or: true
 # lines, indented, and `else` at the level of `if`. By default, `then`
 # and `else` start their own lines.
 if_then_on_one_line = false # Or: true
+
+# Ignore the line breaks of the input where they only hint the layout: a list,
+# or a set with one item, that has no comments is written on one line, and a
+# line break after `=` is not kept. Empty lines and comments are kept.
+strict = false # Or: true

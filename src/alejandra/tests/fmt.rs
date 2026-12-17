@@ -35,6 +35,7 @@ fn configs() -> HashMap<&'static str, Config> {
             "preserve-one-line-attr-sets",
             config(|c| c.preserve_one_line_attr_sets = true),
         ),
+        ("strict", config(|c| c.strict = true)),
         ("space-around-brackets", config(|c| c.space_around_brackets = true)),
     ])
 }

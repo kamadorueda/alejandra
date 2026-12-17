@@ -1,6 +1,8 @@
 pub(crate) struct Children {
     children:      Vec<rnix::SyntaxElement>,
     current_index: usize,
+    /// Ignore line breaks of the input (`Config::strict`)
+    strict:        bool,
 }
 
 pub(crate) enum Trivia {
@@ -117,7 +119,11 @@ impl Children {
             }
         }
 
-        Children { children, current_index: 0 }
+        Children {
+            children,
+            current_index: 0,
+            strict: build_ctx.config.strict,
+        }
     }
 
     pub fn get(&mut self, index: usize) -> Option<rnix::SyntaxElement> {
@@ -163,7 +169,8 @@ impl Children {
     }
 
     pub fn has_newlines(&self) -> bool {
-        self.children.iter().any(|child| {
+        !self.strict
+            && self.children.iter().any(|child| {
             child.kind() == rnix::SyntaxKind::TOKEN_WHITESPACE
                 && crate::utils::has_newlines(
                     child.as_token().as_ref().unwrap().text(),
