@@ -23,6 +23,13 @@ pub struct Config {
     #[serde(default)]
     pub preserve_one_line_attr_sets: bool,
 
+    /// Whether to ignore the line breaks of the input where they only hint
+    /// the layout: a list, or a set with one item, that has no comments is
+    /// written on one line, and a line break after `=` is not kept. Empty
+    /// lines and comments are kept
+    #[serde(default)]
+    pub strict: bool,
+
     /// Whether `then` ends the line of `if`, with each branch on the
     /// next lines, indented, and `else` at the level of `if`
     #[serde(default)]
