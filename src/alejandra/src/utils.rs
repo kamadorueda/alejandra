@@ -21,6 +21,11 @@ fn trial_format(
         indentation: build_ctx.indentation,
         depth:       build_ctx.fitting_in_single_line_depth,
         column:      build_ctx.pos_old.column,
+        out_column:  if build_ctx.config.max_width.is_some() {
+            build_ctx.out_column
+        } else {
+            0
+        },
         vertical:    build_ctx.vertical,
     };
 

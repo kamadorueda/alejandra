@@ -22,6 +22,8 @@ pub(crate) struct BuildCtx {
     pub force_wide_success:           bool,
     pub indentation:                  usize,
     pub pos_old:                      crate::position::Position,
+    /// Column where the next output character goes (for `max_width`)
+    pub out_column:                   usize,
     pub path:                         String,
     pub vertical:                     bool,
     /// Byte ranges (start inclusive, end exclusive) of source lines that must
@@ -49,6 +51,7 @@ pub(crate) struct TrialKey {
     pub indentation: usize,
     pub depth:       usize,
     pub column:      usize,
+    pub out_column:  usize,
     pub vertical:    bool,
 }
 
@@ -117,11 +120,9 @@ fn build_step(
                 })
                 .collect();
 
-            add_token(
-                builder,
-                rnix::SyntaxKind::TOKEN_COMMENT,
-                &lines.join("\n"),
-            );
+            let text = lines.join("\n");
+            advance(build_ctx, &text);
+            add_token(builder, rnix::SyntaxKind::TOKEN_COMMENT, &text);
         }
         crate::builder::Step::Dedent => {
             build_ctx.indentation -= 1;
@@ -137,24 +138,35 @@ fn build_step(
         }
         crate::builder::Step::NewLine => {
             build_ctx.force_wide_success = false;
+            build_ctx.out_column = 0;
 
             add_token(builder, rnix::SyntaxKind::TOKEN_WHITESPACE, "\n");
         }
         crate::builder::Step::Pad => {
             if build_ctx.indentation > 0 {
-                add_token(
-                    builder,
-                    rnix::SyntaxKind::TOKEN_WHITESPACE,
-                    &build_ctx.indent_str(),
-                );
+                let text = build_ctx.indent_str();
+                advance(build_ctx, &text);
+                add_token(builder, rnix::SyntaxKind::TOKEN_WHITESPACE, &text);
             }
         }
         crate::builder::Step::Token(kind, text) => {
+            advance(build_ctx, text);
             add_token(builder, *kind, text);
         }
         crate::builder::Step::Whitespace => {
+            build_ctx.out_column += 1;
             add_token(builder, rnix::SyntaxKind::TOKEN_WHITESPACE, " ");
         }
+    }
+}
+
+/// Moves `out_column` after `text` has been written.
+fn advance(build_ctx: &mut BuildCtx, text: &str) {
+    match text.rfind('\n') {
+        Some(index) => {
+            build_ctx.out_column = text[index + 1..].chars().count();
+        }
+        None => build_ctx.out_column += text.chars().count(),
     }
 }
 
@@ -193,6 +205,7 @@ fn emit_verbatim(
         }
         rnix::SyntaxElement::Token(token) => {
             let text = token.text();
+            advance(build_ctx, text);
             add_token(builder, token.kind(), text);
             build_ctx.pos_old.update(text);
         }
@@ -392,14 +405,23 @@ fn format(
                 }
             };
 
+            // A string is never broken to fit a width: `${ }` stays tight
+            let max_width = build_ctx.config.max_width;
+            if kind == rnix::SyntaxKind::NODE_STRING {
+                build_ctx.config.max_width = None;
+            }
+
             for step in rule(build_ctx, node) {
                 build_step(builder, build_ctx, &step);
             }
+
+            build_ctx.config.max_width = max_width;
 
             builder.finish_node();
         }
         rnix::SyntaxElement::Token(token) => {
             let text = token.text();
+            advance(build_ctx, text);
             add_token(builder, kind, text);
             build_ctx.pos_old.update(text);
         }
@@ -419,6 +441,7 @@ fn format_wider(
                 !fits_in_single_line(build_ctx, node.clone().into());
 
             format(builder, &mut build_ctx_clone, element);
+            build_ctx.out_column = build_ctx_clone.out_column;
 
             // A line break inside means that it does not fit in a single line
             build_ctx.force_wide_success = build_ctx_clone.force_wide_success;
@@ -427,6 +450,23 @@ fn format_wider(
             format(builder, build_ctx, element);
         }
     };
+}
+
+fn is_comparison(element: &rnix::SyntaxElement) -> bool {
+    element.as_node().is_some_and(|node| {
+        node.kind() == rnix::SyntaxKind::NODE_BIN_OP
+            && node.children_with_tokens().any(|child| {
+                matches!(
+                    child.kind(),
+                    rnix::SyntaxKind::TOKEN_EQUAL
+                        | rnix::SyntaxKind::TOKEN_NOT_EQUAL
+                        | rnix::SyntaxKind::TOKEN_LESS
+                        | rnix::SyntaxKind::TOKEN_LESS_OR_EQ
+                        | rnix::SyntaxKind::TOKEN_MORE
+                        | rnix::SyntaxKind::TOKEN_MORE_OR_EQ
+                )
+            })
+    })
 }
 
 pub(crate) fn fits_in_single_line(
@@ -446,9 +486,21 @@ pub(crate) fn fits_in_single_line(
         return true;
     }
 
-    let fits = build(&mut build_ctx, element).is_some();
+    let comparison = is_comparison(&element);
+    let built = build(&mut build_ctx, element);
 
     build_ctx.fitting_in_single_line_depth -= 1;
+
+    let fits = match (built, build_ctx.config.max_width) {
+        // A comparison is never split to fit a width
+        (built, Some(_)) if comparison => built.is_some(),
+        (Some(built), Some(max_width)) => {
+            build_ctx.out_column
+                + built.to_string().chars().count()
+                <= max_width
+        }
+        (built, _) => built.is_some(),
+    };
 
     fits
 }

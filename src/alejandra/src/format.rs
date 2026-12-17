@@ -176,6 +176,7 @@ pub fn in_memory(
         indentation: 0,
         path,
         pos_old: crate::position::Position::default(),
+        out_column: 0,
         vertical: true,
         excluded_ranges: crate::builder::compute_excluded_ranges(&code, &root),
         trial_cache: Default::default(),

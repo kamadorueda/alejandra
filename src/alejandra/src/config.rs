@@ -30,6 +30,13 @@ pub struct Config {
     #[serde(default)]
     pub strict: bool,
 
+    /// Maximum width of a line, in characters. When an expression written
+    /// on one line would be wider, it is written on many lines. With no
+    /// value (the default), an expression is written on one line when its
+    /// input has no line breaks, however wide it is
+    #[serde(default)]
+    pub max_width: Option<usize>,
+
     /// Whether `then` ends the line of `if`, with each branch on the
     /// next lines, indented, and `else` at the level of `if`
     #[serde(default)]
