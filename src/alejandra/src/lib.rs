@@ -57,6 +57,7 @@ pub mod format;
 pub(crate) mod parsers;
 pub(crate) mod position;
 pub(crate) mod rules;
+pub(crate) mod sort;
 pub(crate) mod utils;
 /// Metadata.
 pub mod version;

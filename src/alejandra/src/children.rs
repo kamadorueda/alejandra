@@ -117,6 +117,10 @@ impl Children {
             }
         }
 
+        if node.kind() == rnix::SyntaxKind::NODE_ATTR_SET {
+            crate::sort::sort_attr_set_items(&mut children);
+        }
+
         Children { children, current_index: 0 }
     }
 

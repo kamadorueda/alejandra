@@ -298,7 +298,16 @@ fn syntax_tree(content: &str) -> Option<Vec<String>> {
 /// Cases (`<config>/<case>`) whose syntax tree changes when formatting,
 /// each with the reason. Remove an entry once it is fixed:
 /// the test fails if a listed case keeps its syntax tree.
-const SYNTAX_TREE_CHANGES: &[(&str, &str)] = &[];
+const SYNTAX_TREE_CHANGES: &[(&str, &str)] = &[
+    (
+        "default/sort_pragma",
+        "`# alejandra-sort` reorders the items on purpose",
+    ),
+    (
+        "default/sort_pragma_single_line",
+        "`# alejandra-sort` reorders the items on purpose",
+    ),
+];
 
 #[test]
 fn cases_keep_syntax_tree() {
