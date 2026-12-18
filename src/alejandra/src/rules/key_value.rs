@@ -262,6 +262,14 @@ pub(crate) fn rule(
         }
     }
 
+    // `semicolon_on_new_line`: the `;` of a value on many lines that starts
+    // below `=` goes on a line of its own, at the level of the key
+    let semicolon_on_new_line = vertical
+        && dedent
+        && build_ctx.config.semicolon_on_new_line
+        && comments_after.is_empty()
+        && !crate::builder::fits_in_single_line(build_ctx, child_expr.clone());
+
     // expr
     if vertical {
         steps.push(crate::builder::Step::FormatWider(child_expr));
@@ -282,9 +290,16 @@ pub(crate) fn rule(
 
     // ;
     let child = children.get_next().unwrap();
-    steps.push(crate::builder::Step::Format(child));
-    if dedent {
+    if semicolon_on_new_line {
         steps.push(crate::builder::Step::Dedent);
+        steps.push(crate::builder::Step::NewLine);
+        steps.push(crate::builder::Step::Pad);
+        steps.push(crate::builder::Step::Format(child));
+    } else {
+        steps.push(crate::builder::Step::Format(child));
+        if dedent {
+            steps.push(crate::builder::Step::Dedent);
+        }
     }
 
     steps

@@ -41,6 +41,7 @@ fn configs() -> HashMap<&'static str, Config> {
             config(|c| c.preserve_one_line_attr_sets = true),
         ),
         ("strict", config(|c| c.strict = true)),
+        ("semicolon-on-new-line", config(|c| c.semicolon_on_new_line = true)),
         ("space-around-brackets", config(|c| c.space_around_brackets = true)),
     ])
 }

@@ -37,3 +37,11 @@ concat_without_indent = false # Or: true
 #       x
 #       y;
 indent_arguments = false # Or: true
+
+# Put the `;` of a value on many lines that starts below `=` on a line of its
+# own, at the level of the key, so adding an operand changes one line:
+#   a =
+#     b
+#     || c
+#   ;
+semicolon_on_new_line = false # Or: true
