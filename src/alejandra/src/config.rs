@@ -41,6 +41,11 @@ pub struct Config {
     #[serde(default)]
     pub indent_arguments: bool,
 
+    /// Whether the `;` of a value that starts on a line of its own, below
+    /// `=`, goes on a line of its own at the level of the key
+    #[serde(default)]
+    pub semicolon_on_new_line: bool,
+
     /// Whether `then` ends the line of `if`, with each branch on the
     /// next lines, indented, and `else` at the level of `if`
     #[serde(default)]
