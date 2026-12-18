@@ -17,6 +17,10 @@ fn config(change: impl FnOnce(&mut Config)) -> Config {
 fn configs() -> HashMap<&'static str, Config> {
     HashMap::from([
         ("default", Config::default()),
+        (
+            "concat-without-indent",
+            config(|c| c.concat_without_indent = true),
+        ),
         ("if-then-on-one-line", config(|c| c.if_then_on_one_line = true)),
         (
             "if-then-on-one-line-and-let-on-new-line",

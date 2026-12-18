@@ -127,6 +127,11 @@ pub(crate) fn rule(
             })
         && !crate::builder::fits_in_single_line(build_ctx, child_expr.clone());
 
+    // `concat_without_indent`: `a = {` ... `}\n// {` ... `};`
+    let is_concat_without_indent = vertical
+        && build_ctx.config.concat_without_indent
+        && is_multiline_concat(build_ctx, &child_expr);
+
     // `let_on_new_line`: a `let` on many lines starts on a line of its own
     let is_let_on_new_line =
         vertical && crate::rules::let_in::on_new_line(build_ctx, &child_expr);
@@ -198,7 +203,8 @@ pub(crate) fn rule(
             steps.push(crate::builder::Step::Indent);
             steps.push(crate::builder::Step::NewLine);
             steps.push(crate::builder::Step::Pad);
-        } else if matches!(
+        } else if is_concat_without_indent
+            || matches!(
             child_expr.kind(),
             rnix::SyntaxKind::NODE_ASSERT
                 | rnix::SyntaxKind::NODE_ATTR_SET
@@ -281,4 +287,38 @@ pub(crate) fn rule(
     }
 
     steps
+}
+
+/// Whether `element` is `a // b` or `a ++ b` (a chain too) whose first
+/// operand is a set, a list or a string that does not fit on one line.
+fn is_multiline_concat(
+    build_ctx: &crate::builder::BuildCtx,
+    element: &rnix::SyntaxElement,
+) -> bool {
+    let Some(node) = element.as_node() else { return false };
+
+    if node.kind() != rnix::SyntaxKind::NODE_BIN_OP
+        || !node.children_with_tokens().any(|child| {
+            matches!(
+                child.kind(),
+                rnix::SyntaxKind::TOKEN_UPDATE
+                    | rnix::SyntaxKind::TOKEN_CONCAT
+            )
+        })
+    {
+        return false;
+    }
+
+    // The first operand of the chain
+    let mut first = node.first_child().unwrap();
+    while first.kind() == rnix::SyntaxKind::NODE_BIN_OP {
+        first = first.first_child().unwrap();
+    }
+
+    matches!(
+        first.kind(),
+        rnix::SyntaxKind::NODE_ATTR_SET
+            | rnix::SyntaxKind::NODE_LIST
+            | rnix::SyntaxKind::NODE_STRING
+    ) && !crate::builder::fits_in_single_line(build_ctx, first.into())
 }

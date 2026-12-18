@@ -24,3 +24,8 @@ if_then_on_one_line = false # Or: true
 # or a set with one item, that has no comments is written on one line, and a
 # line break after `=` is not kept. Empty lines and comments are kept.
 strict = false # Or: true
+
+# Start a `//` or `++` whose first operand is a set, a list or a string on
+# many lines on the line of `=`, with the operators at the level of the key,
+# instead of indenting everything one level more.
+concat_without_indent = false # Or: true

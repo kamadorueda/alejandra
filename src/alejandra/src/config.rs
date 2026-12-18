@@ -30,6 +30,12 @@ pub struct Config {
     #[serde(default)]
     pub strict: bool,
 
+    /// Whether a `//` or `++` whose first operand is a set, a list or a
+    /// string on many lines starts on the line of `=`, with the operators at
+    /// the level of the key, instead of being indented one level more
+    #[serde(default)]
+    pub concat_without_indent: bool,
+
     /// Whether `then` ends the line of `if`, with each branch on the
     /// next lines, indented, and `else` at the level of `if`
     #[serde(default)]
