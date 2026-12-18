@@ -29,3 +29,11 @@ strict = false # Or: true
 # many lines on the line of `=`, with the operators at the level of the key,
 # instead of indenting everything one level more.
 concat_without_indent = false # Or: true
+
+# Indent the arguments of a function application on many lines one level
+# more than the function, so it shows who is the argument of whom:
+#   a =
+#     f
+#       x
+#       y;
+indent_arguments = false # Or: true

@@ -36,6 +36,11 @@ pub struct Config {
     #[serde(default)]
     pub concat_without_indent: bool,
 
+    /// Whether the arguments of a function application written on many
+    /// lines are indented one level more than the function
+    #[serde(default)]
+    pub indent_arguments: bool,
+
     /// Whether `then` ends the line of `if`, with each branch on the
     /// next lines, indented, and `else` at the level of `if`
     #[serde(default)]
