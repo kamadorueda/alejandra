@@ -58,6 +58,7 @@ pub(crate) fn rule(
     }
 
     // second
+    let mut indented = false;
     if vertical {
         if !first.has_inline_comment
             && (!first.has_trivialities || hint_is_some)
@@ -71,10 +72,17 @@ pub(crate) fn rule(
         {
             steps.push(crate::builder::Step::Whitespace);
         } else {
+            if build_ctx.config.indent_arguments {
+                indented = true;
+                steps.push(crate::builder::Step::Indent);
+            }
             steps.push(crate::builder::Step::NewLine);
             steps.push(crate::builder::Step::Pad);
         };
         steps.push(crate::builder::Step::FormatWider(second.element));
+        if indented {
+            steps.push(crate::builder::Step::Dedent);
+        }
     } else {
         steps.push(crate::builder::Step::Whitespace);
         steps.push(crate::builder::Step::Format(second.element));

@@ -237,7 +237,8 @@ pub(crate) fn rule(
             ) && !crate::utils::last_line_is_dedented_argument(
                 &build_ctx,
                 child_expr.clone(),
-            )
+            ) && !(build_ctx.config.indent_arguments
+                && ends_in_plain_argument(&child_expr))
         }) {
             steps.push(crate::builder::Step::Whitespace);
         } else {
@@ -321,4 +322,22 @@ fn is_multiline_concat(
             | rnix::SyntaxKind::NODE_LIST
             | rnix::SyntaxKind::NODE_STRING
     ) && !crate::builder::fits_in_single_line(build_ctx, first.into())
+}
+
+/// Whether `element` is a function application whose last argument is not
+/// a set, a list, a string or a parenthesis (the arguments are then on
+/// lines of their own, and the function does not hang from the `=`).
+fn ends_in_plain_argument(element: &rnix::SyntaxElement) -> bool {
+    element.as_node().is_some_and(|node| {
+        node.kind() == rnix::SyntaxKind::NODE_APPLY
+            && node.last_child().is_some_and(|last| {
+                !matches!(
+                    last.kind(),
+                    rnix::SyntaxKind::NODE_ATTR_SET
+                        | rnix::SyntaxKind::NODE_LIST
+                        | rnix::SyntaxKind::NODE_STRING
+                        | rnix::SyntaxKind::NODE_PAREN
+                )
+            })
+    })
 }

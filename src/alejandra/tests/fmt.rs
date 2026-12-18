@@ -21,6 +21,7 @@ fn configs() -> HashMap<&'static str, Config> {
             "concat-without-indent",
             config(|c| c.concat_without_indent = true),
         ),
+        ("indent-arguments", config(|c| c.indent_arguments = true)),
         ("if-then-on-one-line", config(|c| c.if_then_on_one_line = true)),
         (
             "if-then-on-one-line-and-let-on-new-line",
