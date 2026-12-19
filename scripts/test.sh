@@ -3,6 +3,7 @@
 # and uploads it to Utilarium Coverage, as scripts/coverage.sh does.
 # Runners that can decrypt scripts/coverage-token.sops.yaml (or have
 # COVERAGE_TOKEN) upload on every run; others only run the tests.
+# It uploads only for a clean HEAD on main (see scripts/coverage.sh).
 # The upload never fails this script. COVERAGE_UPLOAD=0 turns it off.
 # Run it with `nix run .#test`.
 set -euo pipefail

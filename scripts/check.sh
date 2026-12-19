@@ -53,6 +53,7 @@ cargo deny --manifest-path src/alejandra_wasm/Cargo.toml check
 step "shell scripts"
 git ls-files -z '*.sh' | xargs -0 shfmt -bn -ci -sr -i 2 -s -d
 git ls-files -z '*.sh' | xargs -0 shellcheck
+bash scripts/coverage.test.sh
 
 step "nix files formatted"
 cargo build --release --package alejandra_cli
