@@ -1,7 +1,7 @@
 ===
 args: ["check", "--help"]
 stdout:
-  alejandra-check 6.0.1
+  alejandra-check 6.1.0
   Check the format and lint the same files.
   
   Runs `alejandra fmt --check` and `alejandra lint`, one after the other. It does

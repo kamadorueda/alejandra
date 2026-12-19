@@ -8,7 +8,7 @@ with contents:
 ```yaml
 repos:
   - repo: https://github.com/kamadorueda/alejandra
-    rev: 6.0.1
+    rev: 6.1.0
     # Choose the 'alejandra', 'alejandra-nix' or 'alejandra-system' hook
     # depending on what pre-requisites you have:
     hooks:

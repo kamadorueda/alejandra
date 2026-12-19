@@ -1,2 +1,2 @@
 /// The version of Alejandra.
-pub const VERSION: &str = "6.0.1";
+pub const VERSION: &str = "6.1.0";

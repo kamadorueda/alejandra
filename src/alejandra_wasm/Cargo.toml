@@ -18,7 +18,7 @@ license = "Unlicense"
 name = "alejandra_wasm"
 repository = "https://github.com/kamadorueda/alejandra"
 rust-version = "1.88"
-version = "6.0.1"
+version = "6.1.0"
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false

@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-19
+
+New options for the style, a sort comment, and a packaging fix.
+The default style does not change: every new option is off by default.
+
+### Added
+
+- `strict` configuration option: Alejandra ignores the line breaks of the
+  input that only hint the layout. A list, or a set with one item, that has
+  no comments is written on one line, and a line break after `=` is not kept.
+  [#352](https://github.com/kamadorueda/alejandra/issues/352)
+- `# alejandra-sort`: a comment, first in an attribute set that has no other
+  comment, that sorts the items of the set by their attribute path.
+  [#276](https://github.com/kamadorueda/alejandra/issues/276)
+- `concat_without_indent` configuration option: a `//` or `++` whose first
+  operand is a set, a list or a string on many lines starts on the line of
+  `=`, with the operators at the level of the key.
+  [#389](https://github.com/kamadorueda/alejandra/issues/389)
+- `indent_arguments` configuration option: the arguments of a function
+  application on many lines are indented one level more than the function.
+  [#221](https://github.com/kamadorueda/alejandra/issues/221)
+- `semicolon_on_new_line` configuration option: the `;` of a value on many
+  lines that starts below `=` goes on a line of its own, at the level of the
+  key.
+  [#350](https://github.com/kamadorueda/alejandra/issues/350)
+
+### Fixed
+
+- `alejandra_cli` can be published to crates.io, so `cargo install
+  alejandra_cli` works.
+  [#449](https://github.com/kamadorueda/alejandra/issues/449)
+
 ## [6.0.1] - 2026-12-16
 
 ### Removed
