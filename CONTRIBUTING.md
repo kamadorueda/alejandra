@@ -51,6 +51,13 @@ so a run by a maintainer updates the badge and a run by anyone else is unchanged
 (a maintainer, or an agent that can decrypt the token file) that runs the tests also
 updates the badge. Set `COVERAGE_UPLOAD=0` to turn the upload off in `.#test`, `.#check` and `.#coverage`.
 
+The upload keeps the data tied to commits of `main`: a plain run uploads `HEAD` only when it is on
+`main` with no uncommitted changes and Coverage does not have it yet. A run on another branch
+measures but does not upload, because rebasing onto `main` gives its commits new ids.
+`nix run .#coverage -- --main` is the catch-up: it measures the tip of `origin/main` in a temporary
+worktree and uploads it, unless Coverage already has that commit. Run it after `main` moves.
+`bash scripts/coverage.test.sh` tests this logic with stubs (`nix run .#check` runs it).
+
 # Checking against nixpkgs
 
 `scripts/check-nixpkgs.sh [--formatter BIN] [--nixpkgs DIR] [PATH...]`
