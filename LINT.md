@@ -353,6 +353,9 @@ GitHub Actions:
 Pre-commit: use the hook `alejandra-lint-system`
 (it needs `alejandra` in the `PATH`).
 
+More recipes (release binary, code scanning, flake check, GitLab) are in
+[docs/ci.md](./docs/ci.md).
+
 ## Commands
 
 The commands are clap subcommands: `fmt`, `lint`, `check` and `lsp`.
