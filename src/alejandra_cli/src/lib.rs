@@ -6,4 +6,5 @@ mod find;
 mod fmt;
 mod lint;
 mod lsp;
+mod report;
 mod verbosity;

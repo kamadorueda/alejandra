@@ -21,6 +21,13 @@ stdout:
       -e, --exclude <EXCLUDE>
               Files or directories to exclude
   
+          --format <FORMAT>
+              How to print the problems. With `json`, `github` or `sarif`, a file
+              that requires formatting is a problem of the rule `formatting`
+              
+              [default: text]
+              [possible values: text, json, github, sarif]
+  
       -h, --help
               Print help information
   
@@ -126,6 +133,42 @@ exit code: Some(1)
 ===
 args: ["check", "--quiet", "--threads", "1", "--no-gitignore", "--exclude", "tests/inputs_check/lint", "--config", "tests/configs/empty_config.toml", "tests/inputs_check/ok", "tests/inputs_check/lint"]
 exit code: Some(0)
+===
+args: ["check", "--format", "github", "tests/inputs_check/both"]
+stdout:
+  ::warning file=tests/inputs_check/both/a.nix,line=1,col=1,title=formatting::File requires formatting with alejandra
+  ::warning file=tests/inputs_check/both/a.nix,line=1,col=5,title=unused-binding::`a` is defined in a `let` but never used
+
+exit code: Some(2)
+===
+args: ["check", "--format", "json", "tests/inputs_check/both"]
+stdout:
+  [{"path":"tests/inputs_check/both/a.nix","line":1,"column":1,"rule":"formatting","message":"File requires formatting with alejandra","fixable":true},{"path":"tests/inputs_check/both/a.nix","line":1,"column":5,"rule":"unused-binding","message":"`a` is defined in a `let` but never used","fixable":true}]
+
+exit code: Some(2)
+===
+args: ["check", "--format", "sarif", "tests/inputs_check/both"]
+stdout:
+  {"$schema":"https://json.schemastore.org/sarif-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"alejandra","version":"6.1.0","informationUri":"https://github.com/kamadorueda/alejandra","rules":[{"id":"formatting"},{"id":"unused-binding"},{"id":"unused-argument"},{"id":"undefined-variable"},{"id":"duplicate-attribute"},{"id":"empty-let-in"},{"id":"unquoted-uri"},{"id":"legacy-let"},{"id":"deprecated-to-path"},{"id":"fetch-fake-hash"},{"id":"fetch-weak-hash"},{"id":"fetch-no-hash"},{"id":"fetch-git-no-rev"},{"id":"unused-with"},{"id":"useless-rec"},{"id":"double-negation"},{"id":"identical-operands"},{"id":"deprecated-is-null"},{"id":"recursive-binding"},{"id":"duplicate-list-element"},{"id":"empty-inherit"},{"id":"duplicate-argument"},{"id":"non-bool-condition"},{"id":"redundant-with"},{"id":"overridden-attribute"}]}},"results":[{"ruleId":"formatting","level":"warning","message":{"text":"File requires formatting with alejandra"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/inputs_check/both/a.nix"},"region":{"startLine":1,"startColumn":1}}}]},{"ruleId":"unused-binding","level":"warning","message":{"text":"`a` is defined in a `let` but never used"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/inputs_check/both/a.nix"},"region":{"startLine":1,"startColumn":5}}}]}]}]}
+
+exit code: Some(2)
+===
+args: ["check", "--format", "json", "tests/inputs_check/ok"]
+stdout:
+  []
+
+exit code: Some(0)
+===
+args: ["check", "--format", "json", "tests/inputs_check/parse_error"]
+stdout:
+  []
+
+stderr:
+  
+  Failed! 1 error found at:
+  - tests/inputs_check/parse_error/a.nix: unexpected TOKEN_SEMICOLON at 6..7, wanted any of [TOKEN_L_PAREN, TOKEN_REC, TOKEN_L_BRACE, TOKEN_L_BRACK, TOKEN_STRING_START, TOKEN_IDENT]
+
+exit code: Some(1)
 ===
 args: ["check", "--wat"]
 stderr:

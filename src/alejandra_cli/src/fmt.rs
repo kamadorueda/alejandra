@@ -215,7 +215,7 @@ fn try_resolve_config(path: Option<&str>) -> Result<Config, String> {
     }
 }
 
-fn resolve_config(path: Option<&str>, verbosity: Verbosity) -> Config {
+pub(crate) fn resolve_config(path: Option<&str>, verbosity: Verbosity) -> Config {
     let default_config_path = "alejandra.toml";
 
     // If no path was provided and the default config path exists, use it

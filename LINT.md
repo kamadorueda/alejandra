@@ -9,6 +9,7 @@ alejandra lint --format github . # Annotations for GitHub Actions
 alejandra lint --format json .   # For other tools
 alejandra lint --format sarif .  # SARIF 2.1.0, for GitHub code scanning
 alejandra lint --list-rules
+alejandra check --format sarif . # Format and lint results in one SARIF file
 ```
 
 It exits with status code 0 if it finds nothing, 2 if it finds problems,
@@ -367,7 +368,10 @@ like a command, write `./lint`.
 It is the one command for CI.
 It does not change files. Use `alejandra` and `alejandra lint --fix` to fix them.
 Options: `-e/--exclude`, `--no-gitignore`, `-c/--config` (for the format check),
-`-t/--threads` and `-q`.
+`--format`, `-t/--threads` and `-q`.
+`--format json`, `github` and `sarif` work as in `alejandra lint`, and print one
+document with both results. A file that requires formatting is a problem of the
+rule `formatting`, at line 1.
 Exit code: 0 if all is clean, 1 if there was an error, 2 if a file requires
 formatting or there is a lint problem (the same code as `--check`).
 

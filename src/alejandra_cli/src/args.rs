@@ -213,6 +213,11 @@ pub(crate) struct CheckArgs {
     #[clap(long, short)]
     pub config: Option<String>,
 
+    /// How to print the problems. With `json`, `github` or `sarif`, a file
+    /// that requires formatting is a problem of the rule `formatting`.
+    #[clap(long, value_enum, default_value = "text")]
+    pub format: LintFormat,
+
     /// Number of threads to spawn.
     #[clap(long, short)]
     pub threads: Option<u8>,

@@ -77,6 +77,32 @@ const CASES: &[TestCase] = &[
         stdin: None,
         files: &[],
     },
+    // one document for both checks
+    TestCase {
+        args:  &["check", "--format", "github", "tests/inputs_check/both"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["check", "--format", "json", "tests/inputs_check/both"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["check", "--format", "sarif", "tests/inputs_check/both"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["check", "--format", "json", "tests/inputs_check/ok"],
+        stdin: None,
+        files: &[],
+    },
+    TestCase {
+        args:  &["check", "--format", "json", "tests/inputs_check/parse_error"],
+        stdin: None,
+        files: &[],
+    },
     // bad options
     TestCase { args: &["check", "--wat"], stdin: None, files: &[] },
     TestCase { args: &["check", "-"], stdin: None, files: &[] },
