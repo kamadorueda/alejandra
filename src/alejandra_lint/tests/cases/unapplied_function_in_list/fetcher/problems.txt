@@ -1,0 +1,1 @@
+7:3: unapplied-function-in-list: `fetchpatch` and its argument are two elements of this list, parentheses are missing

@@ -28,7 +28,8 @@ We prefer few rules that are worth your attention to many rules that make noise.
   If a fix may change it, the rule has no fix.
 - Alejandra does not evaluate Nix.
   It reads the code, so it finds problems that are visible in the code.
-  Unknown names, for example, are found, but type errors are not.
+  Unknown names, for example, are found, but the type of a variable or of a call
+  is not known.
 - Rules about nixpkgs conventions are not in Alejandra.
 
 Every rule was run on all of nixpkgs (more than 56 thousand files, in 2 seconds).
@@ -260,6 +261,63 @@ It is reported only when both sides are sets that are written in the code
 other attributes can read the old `a`. The attribute is dead code, and often
 the author wanted to keep both values.
 
+### `unapplied-function-in-list`
+
+A function and its argument that are two elements of a list, because the
+parentheses are missing.
+
+```nix
+[
+  fetchpatch # unapplied-function-in-list: write (fetchpatch { ... })
+  {
+    url = "https://example.com/a.patch";
+    hash = "sha256-...";
+  }
+]
+```
+
+No fix. A list of functions is fine, so a name is reported only when what
+follows it is its argument:
+
+- `import` or `callPackage` before a path,
+- a fetcher (`fetchpatch`, `fetchurl`, `fetchFromGitHub` and similar) before a
+  set with `url`, `hash`, `owner` or other attributes of a fetcher,
+- `lib.optionals cond [ ... ]` and `lib.optional stdenv.isLinux x`
+  (also `optionals` and `optional` with `with lib;`),
+- `map (x: ...) list`,
+- `toString` before a number or a selection (`cfg.port`), in a list with
+  strings, such as the arguments of a command.
+
+Only the first one of each list is reported.
+
+### `invalid-interpolation`
+
+A number, boolean, `null`, list, function or set that is written in `${}`,
+where Nix cannot turn it into a string.
+
+```nix
+"port ${8080}" # invalid-interpolation: write "port ${toString 8080}"
+```
+
+No fix. A set with `outPath` or `__toString` is fine.
+`{ ${null} = 1; }` is fine too (Nix skips the attribute).
+
+### `invalid-operand`
+
+An operator applied to a written value that has the wrong type.
+
+```nix
+"port " + 8080 # invalid-operand: cannot add a number to a string
+[ "a" ] + [ "b" ] # invalid-operand: lists are joined with ++
+options // [ ] # invalid-operand: // needs sets
+```
+
+No fix. Nix stops with a type error every time it evaluates such an operator.
+It checks `+`, `-`, `*`, `/`, `//`, `++`, `<`, `<=`, `>` and `>=`
+(`!`, `&&`, `||` and `->` are `non-bool-condition`).
+Only what is written in the code is reported: Alejandra does not know the type
+of a variable or of a call.
+
 ### Security rules
 
 These rules look at downloads (fetchers). They do not evaluate Nix, so they
@@ -392,6 +450,11 @@ only (`src/alejandra_lint/tests/cases/`).
 Known limits: files that use `scopedImport` can show false `undefined-variable` results,
 and boilerplate that a tool writes without a header comment can show unused names.
 Use `# alejandra: ignore rule-name` for those.
+
+`unapplied-function-in-list` and `invalid-operand` found three places in
+nixpkgs, and all are errors in Nix: a `fetchpatch` without parentheses in
+`imgui`, and two lists joined with `+` in the `networkd` module.
+`invalid-interpolation` finds nothing there.
 
 ## Editor support
 

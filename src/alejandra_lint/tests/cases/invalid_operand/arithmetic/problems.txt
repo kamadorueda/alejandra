@@ -1,0 +1,5 @@
+2:11: invalid-operand: `-` always fails with this value
+3:7: invalid-operand: `*` always fails with this value
+4:11: invalid-operand: `/` always fails with this value
+5:8: invalid-operand: `-` always fails with this value
+6:9: invalid-operand: `-` always fails with this value

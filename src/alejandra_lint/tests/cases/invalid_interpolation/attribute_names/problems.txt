@@ -1,0 +1,5 @@
+2:10: invalid-interpolation: this is a number, but Nix needs a name here
+3:11: invalid-interpolation: this is null, but Nix needs a name here
+4:13: invalid-interpolation: this is null, but Nix needs a name here
+5:11: invalid-interpolation: this is null, which Nix cannot put in a string or path
+6:10: invalid-interpolation: this is a boolean, but Nix needs a name here

@@ -1,0 +1,9 @@
+2:13: invalid-operand: `+` always fails with this value
+3:11: invalid-operand: `+` always fails with this value
+4:11: invalid-operand: `+` always fails with this value
+5:7: invalid-operand: `+` always fails with this value
+6:11: invalid-operand: `+` always fails with this value
+7:13: invalid-operand: `+` always fails with this value
+8:17: invalid-operand: `+` always fails with this value
+9:11: invalid-operand: `+` always fails with this value
+10:11: invalid-operand: `+` always fails with this value

@@ -7,7 +7,8 @@
 //! `fetch_*` rules read a call with `fetchers.rs`). A rule is a pure
 //! function: it reads the syntax tree (and the source, and the scope
 //! analysis) and returns diagnostics. The other files have what the rules
-//! share: `comments.rs`, `edits.rs`, `fetchers.rs`, `report.rs`.
+//! share: `comments.rs`, `edits.rs`, `fetchers.rs`, `literals.rs`,
+//! `report.rs`.
 
 mod comments;
 mod deprecated_is_null;
@@ -25,12 +26,16 @@ mod fetch_no_hash;
 mod fetch_weak_hash;
 mod fetchers;
 mod identical_operands;
+mod invalid_interpolation;
+mod invalid_operand;
 mod legacy_let;
+mod literals;
 mod non_bool_condition;
 mod overridden_attribute;
 mod recursive_binding;
 mod redundant_with;
 mod report;
+mod unapplied_function_in_list;
 mod undefined_variable;
 mod unquoted_uri;
 mod unused_argument;
@@ -70,6 +75,9 @@ pub const RULES: &[&str] = &[
     "non-bool-condition",
     "redundant-with",
     "overridden-attribute",
+    "unapplied-function-in-list",
+    "invalid-interpolation",
+    "invalid-operand",
 ];
 
 pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
@@ -112,10 +120,16 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
                 diagnostics.extend(identical_operands::check_operands(&node));
                 diagnostics.extend(overridden_attribute::check(&node));
                 diagnostics.extend(non_bool_condition::check(&node));
+                diagnostics.extend(invalid_operand::check(&node, &analysis));
             }
             SyntaxKind::NODE_UNARY_OP if people => {
                 diagnostics.extend(double_negation::check(&node));
                 diagnostics.extend(non_bool_condition::check(&node));
+                diagnostics.extend(invalid_operand::check(&node, &analysis));
+            }
+            SyntaxKind::NODE_INTERPOL | SyntaxKind::NODE_DYNAMIC => {
+                diagnostics
+                    .extend(invalid_interpolation::check(&node, &analysis));
             }
             SyntaxKind::NODE_IDENT if people => {
                 diagnostics
@@ -123,6 +137,9 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
             }
             SyntaxKind::NODE_LIST if people => {
                 diagnostics.extend(duplicate_list_element::check(&node));
+                diagnostics.extend(unapplied_function_in_list::check(
+                    &node, &analysis,
+                ));
             }
             SyntaxKind::NODE_WITH if people => {
                 diagnostics.extend(redundant_with::check(&node));

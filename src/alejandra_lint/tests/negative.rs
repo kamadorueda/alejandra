@@ -347,6 +347,25 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("overridden-attribute", "{ a = 1; } // { b = 2; }"),
     ("overridden-attribute", "x: x // { a = 1; }"),
     ("overridden-attribute", "{ a = 1; } // x"),
+    // unapplied-function-in-list
+    ("unapplied-function-in-list", "[ import ]"),
+    ("unapplied-function-in-list", "[ import callPackage map toString ]"),
+    ("unapplied-function-in-list", "[ (import ./a.nix) ]"),
+    ("unapplied-function-in-list", "x: [ x.import ./a.nix ]"),
+    ("unapplied-function-in-list", "lib: [ lib.optional lib.optionals ]"),
+    ("unapplied-function-in-list", "f: [ f ./a.nix { url = \"a\"; } ]"),
+    // invalid-interpolation
+    ("invalid-interpolation", "x: \"${toString 1}${x}\""),
+    ("invalid-interpolation", "x: { ${if x then \"a\" else null} = 1; }"),
+    ("invalid-interpolation", "x: \"${x.a or null}\""),
+    ("invalid-interpolation", "null: \"${null}\""),
+    // invalid-operand
+    ("invalid-operand", "x: x + 1"),
+    ("invalid-operand", "x: (if x then [ ] else { }) // x"),
+    ("invalid-operand", "x: \"a\" + toString 1 + x"),
+    ("invalid-operand", "x: [ 1 ] ++ x.list"),
+    ("invalid-operand", "x: { outPath = x; } + \"/bin\""),
+    ("invalid-operand", "true: true // { }"),
 ];
 
 #[test]

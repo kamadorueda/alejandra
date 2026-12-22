@@ -1,0 +1,1 @@
+2:3: unapplied-function-in-list: `pkgs.callPackage` and its argument are two elements of this list, parentheses are missing

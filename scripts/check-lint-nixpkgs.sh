@@ -51,6 +51,7 @@ quiet_rules=(
   non-bool-condition
   redundant-with
   overridden-attribute
+  invalid-interpolation
 )
 
 while [ $# -gt 0 ]; do

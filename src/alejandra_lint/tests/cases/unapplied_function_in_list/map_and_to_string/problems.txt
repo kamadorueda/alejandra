@@ -1,0 +1,3 @@
+2:8: unapplied-function-in-list: `map` and its argument are two elements of this list, parentheses are missing
+3:17: unapplied-function-in-list: `toString` and its argument are two elements of this list, parentheses are missing
+4:13: unapplied-function-in-list: `toString` and its argument are two elements of this list, parentheses are missing

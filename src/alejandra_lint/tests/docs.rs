@@ -19,6 +19,8 @@ const NOISY_BY_DESIGN: &[&str] = &[
     "fetch-no-hash",
     "duplicate-list-element",
     "deprecated-is-null",
+    "unapplied-function-in-list",
+    "invalid-operand",
 ];
 
 fn repo_file(path: &str) -> PathBuf {

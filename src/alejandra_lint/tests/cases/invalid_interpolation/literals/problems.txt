@@ -1,0 +1,11 @@
+2:10: invalid-interpolation: this is a number, which Nix cannot put in a string or path
+3:12: invalid-interpolation: this is a number, which Nix cannot put in a string or path
+4:10: invalid-interpolation: this is a boolean, which Nix cannot put in a string or path
+5:11: invalid-interpolation: this is null, which Nix cannot put in a string or path
+6:10: invalid-interpolation: this is a list, which Nix cannot put in a string or path
+7:10: invalid-interpolation: this is a function, which Nix cannot put in a string or path
+8:10: invalid-interpolation: this is a set, which Nix cannot put in a string or path
+9:13: invalid-interpolation: this is null, which Nix cannot put in a string or path
+10:11: invalid-interpolation: this is a number, which Nix cannot put in a string or path
+11:12: invalid-interpolation: this is a boolean, which Nix cannot put in a string or path
+12:10: invalid-interpolation: this is a list, which Nix cannot put in a string or path
