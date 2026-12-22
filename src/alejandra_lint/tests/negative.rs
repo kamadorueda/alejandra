@@ -330,6 +330,22 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("empty-inherit", "{ inherit a; }"),
     ("empty-inherit", "let a = 1; in { inherit (x) a; }"),
     ("empty-inherit", "let inherit (builtins) map; in map"),
+    // Fewer than four elements: the position or the count can matter
+    ("duplicate-list-element", "[ a a ]"),
+    ("duplicate-list-element", "[ (either a b) a a ]"),
+    ("duplicate-list-element", "[ a b a ]"),
+    // Numbers, `null` and booleans are data
+    ("duplicate-list-element", "[ a a b null ]"),
+    ("duplicate-list-element", "[ a a b true ]"),
+    ("duplicate-list-element", "[ a b a 1 ]"),
+    ("duplicate-list-element", "[ a b a 1.5 ]"),
+    // A comment line between the two starts a new group
+    ("duplicate-list-element", "[\n  a\n  b\n  # for the tests\n  a\n  c\n]"),
+    (
+        "duplicate-list-element",
+        "[\n  a\n  b\n  a\n  # windows\n\n  c\n  d\n  # more\n  e\n  d\n]",
+    ),
+    ("duplicate-list-element", "[\n  a\n  /* docs */\n  a\n  b\n  c\n]"),
     // duplicate-argument
     ("duplicate-argument", "{ a, b, ... }: a"),
     ("duplicate-argument", "a: b: a"),

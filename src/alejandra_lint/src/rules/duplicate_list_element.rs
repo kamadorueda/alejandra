@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 use rnix::ast;
+use rnix::SyntaxKind;
 use rnix::SyntaxNode;
 use rowan::ast::AstNode;
 
@@ -13,10 +14,15 @@ pub(super) fn check(node: &SyntaxNode) -> Vec<Diagnostic> {
     let Some(list) = ast::List::cast(node.clone()) else {
         return Vec::new();
     };
-    // A list with strings is data or the arguments of a command, as
-    // `[ "Flag" colors.base08 colors.base08 "--flag" ]`, where a name can
-    // be repeated on purpose
-    if list.items().any(|item| matches!(item, ast::Expr::Str(_))) {
+    // In a list of two or three elements the position or the count often
+    // matters, as in a pair, the types of a tuple or an expected value
+    if list.items().count() < 4 {
+        return Vec::new();
+    }
+    // A list with strings, numbers, `null` or booleans is data or the
+    // arguments of a command, as `[ "Flag" colors.base08 colors.base08 ]`,
+    // where a name can be repeated on purpose
+    if list.items().any(|item| is_value(&item)) {
         return Vec::new();
     }
     let mut names: Vec<(String, rnix::TextRange)> = Vec::new();
@@ -29,9 +35,7 @@ pub(super) fn check(node: &SyntaxNode) -> Vec<Diagnostic> {
             }
             _ => continue,
         };
-        if text.contains("${")
-            || matches!(text.as_str(), "true" | "false" | "null")
-        {
+        if text.contains("${") {
             continue;
         }
         names.push((text, item.syntax().text_range()));
@@ -52,7 +56,14 @@ pub(super) fn check(node: &SyntaxNode) -> Vec<Diagnostic> {
     };
     let positions: Vec<_> =
         names.iter().filter(|(other, _)| other == name).collect();
-    let [_, (_, range)] = positions[..] else { return Vec::new() };
+    let [(_, first), (_, range)] = positions[..] else {
+        return Vec::new();
+    };
+    // A comment on a line of its own between the two splits the list into
+    // groups, and each group can name all that it needs
+    if has_comment_line_between(node, *first, *range) {
+        return Vec::new();
+    }
 
     vec![diagnostic(
         "duplicate-list-element",
@@ -60,4 +71,38 @@ pub(super) fn check(node: &SyntaxNode) -> Vec<Diagnostic> {
         format!("`{name}` is already in this list"),
         None,
     )]
+}
+
+/// A string, a number, `null`, `true` or `false`.
+fn is_value(item: &ast::Expr) -> bool {
+    match item {
+        ast::Expr::Str(_) | ast::Expr::Literal(_) => true,
+        ast::Expr::Ident(_) => matches!(
+            item.syntax().to_string().as_str(),
+            "true" | "false" | "null"
+        ),
+        _ => false,
+    }
+}
+
+/// Whether `list` has, between `first` and `second`, a comment that starts
+/// its line. A comment after an element belongs to that element.
+fn has_comment_line_between(
+    list: &SyntaxNode,
+    first: rnix::TextRange,
+    second: rnix::TextRange,
+) -> bool {
+    list.children_with_tokens()
+        .filter_map(|child| child.into_token())
+        .filter(|token| token.kind() == SyntaxKind::TOKEN_COMMENT)
+        .filter(|token| {
+            let range = token.text_range();
+            range.start() >= first.end() && range.end() <= second.start()
+        })
+        .any(|comment| {
+            comment.prev_token().is_some_and(|before| {
+                before.kind() == SyntaxKind::TOKEN_WHITESPACE
+                    && before.text().contains('\n')
+            })
+        })
 }

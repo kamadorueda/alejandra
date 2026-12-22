@@ -171,14 +171,19 @@ attribute.
 A name that is written twice in a list.
 
 ```nix
-[ pkgs.git pkgs.curl pkgs.git ] # the second pkgs.git
+[ pkgs.git pkgs.curl pkgs.jq pkgs.git ] # the second pkgs.git
 ```
 
 No fix. It is reported when exactly one name is repeated, and only twice.
 A list where more names are repeated (colors, a table) is data, where
-a repeated name can be on purpose, and a list with strings is often the
-arguments of a command, so those are not reported. `true`, `false` and `null`
-are not names.
+a repeated name can be on purpose. These are not reported either:
+
+- A list with strings, numbers, `null`, `true` or `false`. It is data, or
+  the arguments of a command.
+- A list with fewer than four elements, where the position or the count
+  often matters, as in `[ a a ]`.
+- A comment on a line of its own between the two. It splits the list into
+  groups, and each group can name all that it needs.
 
 ### `deprecated-is-null`
 
