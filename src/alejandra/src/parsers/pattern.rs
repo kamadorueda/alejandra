@@ -51,6 +51,11 @@ pub(crate) fn parse(
             ..Default::default()
         };
         blank_line_after_previous = false;
+        let follows_block_comment = pattern
+            .arguments
+            .last()
+            .and_then(|previous| previous.comment_after.as_ref())
+            .is_some_and(|comment| comment.starts_with("/*"));
 
         // Before an item we can have: comma, comments, whitespace
         loop {
@@ -75,7 +80,10 @@ pub(crate) fn parse(
                     let content = child.into_token().unwrap().to_string();
 
                     children.move_next();
+                    // A block comment after the previous argument moves to
+                    // its own line, above this one: no empty line then
                     if argument.comments_before.is_empty()
+                        && !follows_block_comment
                         && crate::utils::count_newlines(&content) > 1
                     {
                         argument.blank_line_before = true;

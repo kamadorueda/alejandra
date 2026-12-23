@@ -61,14 +61,17 @@ pub(crate) fn rule(
     let child_expr =
         if matches!(child_expr.kind(), rnix::SyntaxKind::NODE_PAREN) {
             // Spaces inside the parens are not a reason to keep them,
-            // a newline is: the user decides there
-            let mut children: Vec<rnix::SyntaxElement> = child_expr
-                .as_node()
-                .unwrap()
+            // a newline is: the user decides there. Except around an unary
+            // operator, where the parens rule drops the newline
+            let node = child_expr.as_node().unwrap();
+            let is_unary_op = node
+                .children()
+                .any(|child| child.kind() == rnix::SyntaxKind::NODE_UNARY_OP);
+            let mut children: Vec<rnix::SyntaxElement> = node
                 .children_with_tokens()
                 .filter(|element| {
                     element.kind() != rnix::SyntaxKind::TOKEN_WHITESPACE
-                        || element.to_string().contains('\n')
+                        || (!is_unary_op && element.to_string().contains('\n'))
                 })
                 .collect();
 

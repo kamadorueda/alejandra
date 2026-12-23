@@ -212,14 +212,15 @@ fn dedent_comment(pos: &crate::position::Position, text: &str) -> String {
         let is_doc = text.starts_with("/**") && !text.starts_with("/**/");
         // A lone carriage return is a line break too
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        // Not `lines()`: it loses the last line when `*/` starts it
         let mut lines: Vec<String> = if is_doc {
             text[3..text.len() - 2]
-                .lines()
+                .split('\n')
                 .map(|line| line.to_string())
                 .collect()
         } else {
             text[2..text.len() - 2]
-                .lines()
+                .split('\n')
                 .map(|line| line.to_string())
                 .collect()
         };
@@ -257,16 +258,18 @@ fn dedent_comment(pos: &crate::position::Position, text: &str) -> String {
             lines.push(format!("{0:<1$}", "", pos.column + 1));
         }
 
-        // Compute the distance to the first character from the left
+        // Compute the distance to the first character from the left.
+        // Only spaces and tabs are indentation: the slices below cut that
+        // many bytes, which would split other (multi-byte) whitespace
         let mut indentation: usize = usize::MAX;
         for (index, line) in lines.iter().enumerate() {
             if index != 0 && index + 1 != lines.len() {
-                let line = line.trim_end();
+                let line = line.trim_end_matches([' ', '\t']);
 
                 if !line.is_empty() {
                     indentation = usize::min(
                         indentation,
-                        line.len() - line.trim_start().len(),
+                        line.len() - line.trim_start_matches([' ', '\t']).len(),
                     );
                 }
             }
