@@ -23,6 +23,33 @@ fn is_spaces_only(line: &str) -> bool {
     line.chars().all(|c| c == ' ')
 }
 
+/// Whether the string has `''\n` followed by a space, or `''\` at the end
+/// of a line.
+fn has_escaped_newline_before_spaces(content: &str) -> bool {
+    let mut rest = content;
+
+    while let Some(start) = rest.find("''") {
+        rest = &rest[start + 2..];
+
+        if rest.starts_with("\\\n") || rest.starts_with("\\n ") {
+            return true;
+        }
+
+        // `'''` and `''$` are escapes, `''\x` escapes `x`
+        let mut chars = rest.chars();
+        match chars.next() {
+            Some('\'' | '$') => {}
+            Some('\\') => {
+                chars.next();
+            }
+            _ => continue,
+        }
+        rest = chars.as_str();
+    }
+
+    false
+}
+
 pub(crate) fn rule(
     build_ctx: &crate::builder::BuildCtx,
     node: &rnix::SyntaxNode,
@@ -84,7 +111,7 @@ pub(crate) fn rule(
         // The same goes for an escaped newline: Nix also strips the
         // indentation after it, which re-indenting the string would change
         let has_escaped_newline_before_spaces =
-            content.contains("''\\n ") || content.contains("''\\\n");
+            has_escaped_newline_before_spaces(&content);
         if lines.len() > 1
             && (!is_spaces_only(lines[0]) || has_escaped_newline_before_spaces)
         {
