@@ -9,6 +9,7 @@
 //! an enclosing `with`, where it may come from the `with` at run time.
 
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use rnix::ast;
 use rnix::ast::HasEntry;
@@ -157,6 +158,20 @@ fn first_name(entry: &ast::Entry) -> Option<String> {
             .map(|(name, _)| name),
         ast::Entry::Inherit(_) => None,
     }
+}
+
+/// The names that more than one entry defines.
+fn merged_names(entries: &[ast::Entry]) -> HashSet<String> {
+    let mut seen = HashSet::new();
+    let mut merged = HashSet::new();
+    for name in entries.iter().filter_map(first_name) {
+        if seen.contains(&name) {
+            merged.insert(name);
+        } else {
+            seen.insert(name);
+        }
+    }
+    merged
 }
 
 pub(crate) fn analyze(root: &SyntaxNode) -> Analysis {
@@ -352,6 +367,8 @@ impl Walker {
 
     /// The values, the dynamic names and the `inherit (from)` expressions.
     fn visit_entry_contents(&mut self, entries: &[ast::Entry]) {
+        // Once, not per entry: a set can have tens of thousands of them
+        let merged_names = merged_names(entries);
         for entry in entries {
             match entry {
                 ast::Entry::AttrpathValue(attrpath_value) => {
@@ -361,15 +378,8 @@ impl Walker {
                     if let Some(value) = attrpath_value.value() {
                         // `{ a = rec { b = c; }; a.c = 1; }`: Nix merges
                         // the definitions of `a` and the `rec` sees `c`
-                        let merged = first_name(entry).is_some_and(|name| {
-                            entries
-                                .iter()
-                                .filter(|other| {
-                                    first_name(other).as_ref() == Some(&name)
-                                })
-                                .count()
-                                > 1
-                        });
+                        let merged = first_name(entry)
+                            .is_some_and(|name| merged_names.contains(&name));
                         if merged {
                             self.merged_depth += 1;
                         }
