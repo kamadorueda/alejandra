@@ -80,7 +80,14 @@ pub(crate) fn rule(
         // strips the indentation of every line by the same amount, including
         // that one. Any indentation added here would show up after the `''`,
         // so keep the string as written
-        if lines.len() > 1 && !is_spaces_only(lines[0]) {
+        //
+        // The same goes for an escaped newline: Nix also strips the
+        // indentation after it, which re-indenting the string would change
+        let has_escaped_newline_before_spaces =
+            content.contains("''\\n ") || content.contains("''\\\n");
+        if lines.len() > 1
+            && (!is_spaces_only(lines[0]) || has_escaped_newline_before_spaces)
+        {
             steps.extend(
                 elements.iter().cloned().map(crate::builder::Step::Format),
             );
@@ -92,12 +99,14 @@ pub(crate) fn rule(
         // semantically significant. However, trim the last line IF it's
         // spaces-only (it's just formatting, not content). A tab is content:
         // Nix only treats spaces as indentation.
+        // The first line, right after the opening `''`, is ignored by Nix
+        // when it's spaces-only.
         let mut lines: Vec<String> = lines
             .iter()
             .enumerate()
             .map(|(i, line)| {
-                // Only trim the very last line if it's spaces-only
-                if i == lines.len() - 1 && is_spaces_only(line) {
+                let is_first_or_last = i == 0 || i == lines.len() - 1;
+                if is_first_or_last && is_spaces_only(line) {
                     String::new()
                 } else {
                     line.to_string()
@@ -119,39 +128,34 @@ pub(crate) fn rule(
                 indentation = usize::min(indentation, leading_spaces);
             }
         }
-        if indentation == usize::MAX {
+        // Without any content, Nix strips all the spaces of every line
+        let has_content = indentation != usize::MAX;
+        if !has_content {
             indentation = 0;
-        };
+        }
 
-        // Dedent everything as much as possible
-        lines = lines
-            .iter()
-            .map(|line| {
-                if indentation < line.chars().count() {
-                    line.chars().skip(indentation).collect::<String>()
-                } else {
-                    line.to_string()
-                }
-            })
-            .collect();
+        // Dedent everything as much as possible, then indent everything.
+        //
+        // A spaces-only line does not count for the indentation, but the
+        // spaces it has beyond the indentation are part of the string,
+        // so they must move with the other lines
+        if lines.len() > 1 {
+            let unit = string_content_indent_unit(build_ctx.config.indentation);
 
-        // Indent everything
-        if lines.len() > 1
-            && lines.iter().filter(|line| !is_spaces_only(line)).count() >= 1
-        {
             lines = lines
                 .iter()
                 .map(|line| {
                     if !is_spaces_only(line) {
-                        format!(
-                            "{}{}",
-                            string_content_indent_unit(
-                                build_ctx.config.indentation
-                            ),
-                            line
-                        )
+                        let dedented: String =
+                            line.chars().skip(indentation).collect();
+                        format!("{unit}{dedented}")
                     } else {
-                        line.to_string()
+                        let extra = line.len().saturating_sub(indentation);
+                        if extra == 0 || !has_content {
+                            String::new()
+                        } else {
+                            format!("{unit}{}", " ".repeat(extra))
+                        }
                     }
                 })
                 .collect();

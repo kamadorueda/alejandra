@@ -106,6 +106,10 @@ pub(crate) fn rule(
         // argument
         let element = argument.item.unwrap();
         let element_kind = element.kind();
+        let ends_with_uri = element
+            .as_node()
+            .and_then(rnix::SyntaxNode::last_token)
+            .is_some_and(|token| token.kind() == rnix::SyntaxKind::TOKEN_URI);
         if vertical {
             steps.push(crate::builder::Step::FormatWider(element));
         } else {
@@ -115,6 +119,11 @@ pub(crate) fn rule(
         // ,
         if vertical {
             if !matches!(element_kind, rnix::SyntaxKind::TOKEN_ELLIPSIS) {
+                // `,` is a valid character of an unquoted URI, so without
+                // a space it would become part of the default value
+                if ends_with_uri {
+                    steps.push(crate::builder::Step::Whitespace);
+                }
                 steps.push(crate::builder::Step::Token(
                     rnix::SyntaxKind::TOKEN_COMMA,
                     ",".to_string(),

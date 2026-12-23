@@ -12,11 +12,12 @@ use super::report::span;
 use crate::diagnostic::Edit;
 
 /// Removes a statement (`a = 1;`, `inherit a;`) and the line it is on.
+/// Not when it holds a comment, or has one next to it.
 pub(super) fn remove_statement(
     source: &str,
     node: &SyntaxNode,
 ) -> Option<Vec<Edit>> {
-    if has_adjacent_comment(node) {
+    if has_comment(node) || has_adjacent_comment(node) {
         return None;
     }
     let (start, end) = span(node.text_range());

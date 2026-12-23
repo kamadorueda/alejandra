@@ -307,6 +307,14 @@ fn syntax_tree(content: &str) -> Option<Vec<String>> {
 /// the test fails if a listed case keeps its syntax tree.
 const SYNTAX_TREE_CHANGES: &[(&str, &str)] = &[
     (
+        "default/indented_string_blank_lines",
+        "rnix keeps the spaces of blank lines, Nix strips them",
+    ),
+    (
+        "default/paren_unary_op_newline",
+        "redundant parentheses are removed on purpose",
+    ),
+    (
         "default/sort_pragma",
         "`# alejandra-sort` reorders the items on purpose",
     ),
