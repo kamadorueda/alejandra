@@ -8,6 +8,7 @@
 //! function: it reads the syntax tree (and the source, and the scope
 //! analysis) and returns diagnostics. The other files have what the rules
 //! share: `comments.rs`, `edits.rs`, `fetchers.rs`, `report.rs`.
+//! `haskell_nix.rs` recognizes generated files that do not say so.
 
 mod comments;
 mod deprecated_is_null;
@@ -24,6 +25,7 @@ mod fetch_git_no_rev;
 mod fetch_no_hash;
 mod fetch_weak_hash;
 mod fetchers;
+mod haskell_nix;
 mod identical_operands;
 mod legacy_let;
 mod non_bool_condition;
@@ -77,7 +79,8 @@ pub(crate) fn run(root: &SyntaxNode) -> Vec<Diagnostic> {
     let analysis = scope::analyze(root);
 
     let mut diagnostics = Vec::new();
-    let generated = comments::is_generated(&source);
+    let generated =
+        comments::is_generated(&source) || haskell_nix::is_generated(root);
     if !generated {
         diagnostics.extend(unused_binding::check(&source, &analysis));
         diagnostics.extend(unused_argument::check(&source, &analysis));

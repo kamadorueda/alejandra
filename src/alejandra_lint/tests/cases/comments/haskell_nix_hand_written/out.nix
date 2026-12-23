@@ -1,0 +1,5 @@
+{
+  hsPkgs,
+  ...
+}:
+hsPkgs.base

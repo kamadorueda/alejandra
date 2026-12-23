@@ -56,7 +56,16 @@ A name is not reported when:
 - its value is `throw "..."` or `abort "..."` (a trap on purpose),
 - a comment mentions it (often the code that uses it is commented out),
 - its name has "debug" in it, or a comment that says "debug" is in the same block of definitions (a blank line ends the block),
-- the file says in its first comments that a tool generated it.
+- the file is generated (see below).
+
+A file is generated when its first comments say that a tool wrote it.
+The haskell.nix tools write no such comment, so their files are recognized
+by what is in them:
+
+- a package (`cabal-to-nix`): a function of `hsPkgs` and `pkgconfPkgs`
+  that sets `specVersion`,
+- a plan (`plan-to-nix`, `stack-to-nix`): a set with `modules`
+  and `extras = hackage: ...`.
 
 ### `unused-argument`
 
