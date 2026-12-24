@@ -148,10 +148,14 @@ pub(crate) fn main(args: LintArgs) -> ! {
     let mut results: Vec<FileResult> = match &include[..] {
         &[] | &["-"] => {
             let mut source = String::new();
-            std::io::Read::read_to_string(&mut std::io::stdin(), &mut source)
-                .expect("Unable to read stdin.");
+            let problems = std::io::Read::read_to_string(
+                &mut std::io::stdin(),
+                &mut source,
+            )
+            .map_err(|error| format!("Unable to read: {error}"))
+            .and_then(|_| lint_source(&source));
             let path = "<stdin>".to_string();
-            vec![match lint_source(&source) {
+            vec![match problems {
                 Ok(problems) => {
                     FileResult { path, problems, fixed: 0, error: None }
                 }

@@ -25,6 +25,8 @@ pub(crate) fn default(
 
 /// Like `default`, but removes the spaces around dots: `a . b` -> `a.b`.
 /// A newline next to a dot is kept, the user decides there.
+/// The space in `1 .a` is kept too: Nix reads `1.a` as the float `1.`
+/// applied to `a`.
 pub(crate) fn dotted(
     _: &crate::builder::BuildCtx,
     node: &rnix::SyntaxNode,
@@ -42,7 +44,9 @@ pub(crate) fn dotted(
         .iter()
         .enumerate()
         .filter(|(index, element)| {
-            element.kind() != rnix::SyntaxKind::TOKEN_WHITESPACE
+            // The space after the integer is needed
+            (*index == 1 && starts_like_float(&elements[0]))
+                || element.kind() != rnix::SyntaxKind::TOKEN_WHITESPACE
                 || element.to_string().contains('\n')
                 || !(is_dot(elements.get(index.wrapping_sub(1)))
                     || is_dot(elements.get(index + 1)))
@@ -51,6 +55,11 @@ pub(crate) fn dotted(
             if element.kind() == rnix::SyntaxKind::TOKEN_WHITESPACE {
                 // No trailing spaces before a kept newline
                 let text = element.to_string();
+                // Only the space after an integer gets here without a newline
+                // next to a dot
+                if !text.contains('\n') && starts_like_float(&elements[0]) {
+                    return crate::builder::Step::Whitespace;
+                }
                 if let Some(newline) = text.find('\n') {
                     let blanks =
                         text[..newline].trim_start_matches([' ', '\t']).len();
@@ -63,4 +72,11 @@ pub(crate) fn dotted(
             crate::builder::Step::Format(element.clone())
         })
         .collect()
+}
+
+/// Whether a `.` written right after `element` can turn it into a float:
+/// Nix reads `1.` as a float, and `rnix` reads `0.` as one too.
+fn starts_like_float(element: &rnix::SyntaxElement) -> bool {
+    element.kind() == rnix::SyntaxKind::NODE_LITERAL
+        && element.to_string().chars().all(|c| c.is_ascii_digit())
 }
