@@ -1,4 +1,6 @@
+use std::collections::BTreeMap;
 use std::collections::HashSet;
+use std::path::PathBuf;
 use std::process::exit;
 
 pub(crate) fn nix_files(
@@ -6,17 +8,22 @@ pub(crate) fn nix_files(
     exclude: &[String],
     respect_gitignore: bool,
 ) -> Vec<String> {
-    let include: HashSet<_> = include
+    // Each file once, however its path is written: `a.nix` is `./a.nix`
+    let include: BTreeMap<PathBuf, String> = include
         .iter()
         .flat_map(|s| nix_files_in_path(s, respect_gitignore))
+        .map(|path| (identity(&path), path))
         .collect();
-    let exclude: HashSet<_> =
-        exclude.iter().flat_map(|s| nix_files_in_path(s, false)).collect();
+    let exclude: HashSet<PathBuf> = exclude
+        .iter()
+        .flat_map(|s| nix_files_in_path(s, false))
+        .map(|path| identity(&path))
+        .collect();
 
     let mut paths: Vec<_> = include
-        .difference(&exclude)
-        .cloned()
-        .map(|path| (len_of(&path), path))
+        .into_iter()
+        .filter(|(file, _)| !exclude.contains(file))
+        .map(|(_, path)| (len_of(&path), path))
         .collect();
 
     // Sort by file size descending: larger files first.
@@ -49,6 +56,11 @@ fn nix_files_in_path(path: &str, respect_gitignore: bool) -> HashSet<String> {
         .filter(is_nix_file)
         .map(to_full_path)
         .collect()
+}
+
+/// What tells whether two paths are the same file.
+fn identity(path: &str) -> PathBuf {
+    std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path))
 }
 
 fn is_nix_file(entry: &ignore::DirEntry) -> bool {
