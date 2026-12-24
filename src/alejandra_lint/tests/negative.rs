@@ -17,6 +17,8 @@ const NEGATIVE: &[(&str, &str)] = &[
     ("unused-binding", "let a = 1; in ''\n  ${toString a}\n''"),
     ("unused-binding", "let a = 1; in \"x ${\"y ${a}\"}\""),
     ("unused-binding", "let a = 1; in { inherit a; }"),
+    ("unused-binding", "let a = 1; in { inherit \"a\"; }"),
+    ("unused-binding", "let a = 1; in { inherit ${\"a\"}; }"),
     ("unused-binding", "let a = { b = 1; }; in a.b"),
     ("unused-binding", "let a = { b = 1; }; in a.c or a.b"),
     ("unused-binding", "let a = 1; in x: a"),

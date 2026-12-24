@@ -334,7 +334,8 @@ impl Walker {
                                     );
                                 }
                             }
-                            ast::Attr::Str(_) => {
+                            // `inherit "a";` and `inherit ${"a"};` read `a`
+                            ast::Attr::Str(_) | ast::Attr::Dynamic(_) => {
                                 if let Some((name, range)) = static_name(&attr)
                                 {
                                     self.use_name(&name, range);
@@ -342,7 +343,6 @@ impl Walker {
                                     self.visit(attr.syntax());
                                 }
                             }
-                            ast::Attr::Dynamic(_) => self.visit(attr.syntax()),
                         }
                     }
                 }
