@@ -28,9 +28,13 @@ fn format_stdin(config: Config, verbosity: Verbosity) -> FormattedPath {
         eprintln!("use --quiet to suppress this and other messages.");
     }
 
-    std::io::stdin()
-        .read_to_string(&mut before)
-        .expect("Unable to read stdin.");
+    if let Err(error) = std::io::stdin().read_to_string(&mut before) {
+        let error = format!("Unable to read stdin: {error}");
+        return FormattedPath {
+            path,
+            status: alejandra::format::Status::Error(error),
+        };
+    }
 
     let (status, data) =
         alejandra::format::in_memory(path.clone(), before.clone(), config);

@@ -382,3 +382,27 @@ fn an_ad_follows_the_messages_of_a_success() {
     let lines = without_ads(&run.stderr);
     assert!(lines.len() < run.stderr.lines().count(), "{}", run.stderr);
 }
+
+#[test]
+fn stdin_that_is_not_utf8_is_an_error_not_a_panic() {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    for args in [&["--quiet"][..], &["lint", "-"][..]] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_alejandra"))
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(b"\"\xff\"").unwrap();
+        let output = child.wait_with_output().unwrap();
+
+        assert_eq!(output.status.code(), Some(1));
+        assert_eq!(output.stdout, b"");
+        assert!(String::from_utf8(output.stderr)
+            .unwrap()
+            .contains("stream did not contain valid UTF-8"));
+    }
+}
