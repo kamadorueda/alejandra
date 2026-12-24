@@ -406,3 +406,33 @@ fn stdin_that_is_not_utf8_is_an_error_not_a_panic() {
             .contains("stream did not contain valid UTF-8"));
     }
 }
+
+#[test]
+fn exclude_works_however_the_paths_are_written() {
+    let dir = TempDir::new("exclude-spelling");
+    let absolute = dir.0.join("sub").to_str().unwrap().to_string();
+
+    for exclude in ["sub", "./sub", "sub/", "./sub/b.nix", &absolute] {
+        for include in [".", "sub"] {
+            dir.write("sub/b.nix", "[1  ]\n");
+
+            dir.run(&[include, "--exclude", exclude]);
+
+            assert_eq!(
+                dir.read("sub/b.nix"),
+                "[1  ]\n",
+                "{include} --exclude {exclude}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_file_given_twice_is_linted_once() {
+    let dir = TempDir::new("twice");
+    dir.write("a.nix", "let b = 1; in 2\n");
+
+    let run = dir.run(&["lint", "a.nix", "./a.nix", "."]);
+
+    assert_eq!(run.stdout.matches("unused-binding").count(), 1);
+}
