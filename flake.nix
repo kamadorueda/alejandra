@@ -143,7 +143,7 @@
           inputs.fenix.packages."x86_64-linux".latest.rustfmt
           inputs.fenix.packages."x86_64-linux".stable.toolchain
           nodejs
-          nodePackages.prettier
+          prettier
           perf
           shellcheck
           shfmt
