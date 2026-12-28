@@ -208,41 +208,42 @@ pub(crate) fn rule(
             steps.push(crate::builder::Step::Pad);
         } else if is_concat_without_indent
             || matches!(
-            child_expr.kind(),
-            rnix::SyntaxKind::NODE_ASSERT
-                | rnix::SyntaxKind::NODE_ATTR_SET
-                | rnix::SyntaxKind::NODE_PAREN
-                | rnix::SyntaxKind::NODE_LAMBDA
-                | rnix::SyntaxKind::NODE_LET_IN
-                | rnix::SyntaxKind::NODE_LIST
-                | rnix::SyntaxKind::NODE_STRING
-                | rnix::SyntaxKind::NODE_WITH
-        ) || ((matches!(
-            child_expr.kind(),
-            rnix::SyntaxKind::NODE_APPLY
-        ) || crate::rules::bin_op::is_hanging_pipe_left_node(
-            build_ctx,
-            &child_expr,
-        )) && {
-            // Measure the layout `FormatWider` will produce below,
-            // not the one inherited from the surroundings
-            let build_ctx = crate::builder::BuildCtx {
-                vertical: !crate::builder::fits_in_single_line(
+                child_expr.kind(),
+                rnix::SyntaxKind::NODE_ASSERT
+                    | rnix::SyntaxKind::NODE_ATTR_SET
+                    | rnix::SyntaxKind::NODE_PAREN
+                    | rnix::SyntaxKind::NODE_LAMBDA
+                    | rnix::SyntaxKind::NODE_LET_IN
+                    | rnix::SyntaxKind::NODE_LIST
+                    | rnix::SyntaxKind::NODE_STRING
+                    | rnix::SyntaxKind::NODE_WITH
+            )
+            || ((matches!(child_expr.kind(), rnix::SyntaxKind::NODE_APPLY)
+                || crate::rules::bin_op::is_hanging_pipe_left_node(
                     build_ctx,
-                    child_expr.clone(),
-                ),
-                ..build_ctx.clone()
-            };
-            crate::utils::second_through_penultimate_line_are_indented(
-                &build_ctx,
-                child_expr.clone(),
-                false,
-            ) && !crate::utils::last_line_is_dedented_argument(
-                &build_ctx,
-                child_expr.clone(),
-            ) && !(build_ctx.config.indent_arguments
-                && ends_in_plain_argument(&child_expr))
-        }) {
+                    &child_expr,
+                ))
+                && {
+                    // Measure the layout `FormatWider` will produce below,
+                    // not the one inherited from the surroundings
+                    let build_ctx = crate::builder::BuildCtx {
+                        vertical: !crate::builder::fits_in_single_line(
+                            build_ctx,
+                            child_expr.clone(),
+                        ),
+                        ..build_ctx.clone()
+                    };
+                    crate::utils::second_through_penultimate_line_are_indented(
+                        &build_ctx,
+                        child_expr.clone(),
+                        false,
+                    ) && !crate::utils::last_line_is_dedented_argument(
+                        &build_ctx,
+                        child_expr.clone(),
+                    ) && !(build_ctx.config.indent_arguments
+                        && ends_in_plain_argument(&child_expr))
+                })
+        {
             steps.push(crate::builder::Step::Whitespace);
         } else {
             dedent = true;
@@ -320,8 +321,7 @@ fn is_multiline_concat(
         || !node.children_with_tokens().any(|child| {
             matches!(
                 child.kind(),
-                rnix::SyntaxKind::TOKEN_UPDATE
-                    | rnix::SyntaxKind::TOKEN_CONCAT
+                rnix::SyntaxKind::TOKEN_UPDATE | rnix::SyntaxKind::TOKEN_CONCAT
             )
         })
     {

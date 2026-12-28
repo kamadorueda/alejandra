@@ -72,8 +72,7 @@ mod tests {
 
     #[test]
     fn lint_rules_lists_every_rule() {
-        let rules: Vec<String> =
-            serde_json::from_str(&lint_rules()).unwrap();
+        let rules: Vec<String> = serde_json::from_str(&lint_rules()).unwrap();
         assert_eq!(rules.len(), alejandra_lint::RULES.len());
         assert!(rules.iter().any(|rule| rule == "unused-binding"));
     }

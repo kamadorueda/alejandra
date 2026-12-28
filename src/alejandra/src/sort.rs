@@ -29,9 +29,10 @@ fn key(element: &rnix::SyntaxElement) -> String {
     let node = element.as_node().unwrap();
 
     if node.kind() == rnix::SyntaxKind::NODE_ATTRPATH_VALUE {
-        node.first_child().map_or_else(|| node.text().to_string(), |path| {
-            path.text().to_string()
-        })
+        node.first_child().map_or_else(
+            || node.text().to_string(),
+            |path| path.text().to_string(),
+        )
     } else {
         node.text().to_string()
     }

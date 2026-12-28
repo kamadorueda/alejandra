@@ -17,10 +17,7 @@ fn config(change: impl FnOnce(&mut Config)) -> Config {
 fn configs() -> HashMap<&'static str, Config> {
     HashMap::from([
         ("default", Config::default()),
-        (
-            "concat-without-indent",
-            config(|c| c.concat_without_indent = true),
-        ),
+        ("concat-without-indent", config(|c| c.concat_without_indent = true)),
         ("indent-arguments", config(|c| c.indent_arguments = true)),
         ("if-then-on-one-line", config(|c| c.if_then_on_one_line = true)),
         (
@@ -314,10 +311,7 @@ const SYNTAX_TREE_CHANGES: &[(&str, &str)] = &[
         "default/paren_unary_op_newline",
         "redundant parentheses are removed on purpose",
     ),
-    (
-        "default/sort_pragma",
-        "`# alejandra-sort` reorders the items on purpose",
-    ),
+    ("default/sort_pragma", "`# alejandra-sort` reorders the items on purpose"),
     (
         "default/sort_pragma_single_line",
         "`# alejandra-sort` reorders the items on purpose",

@@ -123,11 +123,7 @@ impl Children {
             crate::sort::sort_attr_set_items(&mut children);
         }
 
-        Children {
-            children,
-            current_index: 0,
-            strict: build_ctx.config.strict,
-        }
+        Children { children, current_index: 0, strict: build_ctx.config.strict }
     }
 
     pub fn get(&mut self, index: usize) -> Option<rnix::SyntaxElement> {
@@ -175,11 +171,11 @@ impl Children {
     pub fn has_newlines(&self) -> bool {
         !self.strict
             && self.children.iter().any(|child| {
-            child.kind() == rnix::SyntaxKind::TOKEN_WHITESPACE
-                && crate::utils::has_newlines(
-                    child.as_token().as_ref().unwrap().text(),
-                )
-        })
+                child.kind() == rnix::SyntaxKind::TOKEN_WHITESPACE
+                    && crate::utils::has_newlines(
+                        child.as_token().as_ref().unwrap().text(),
+                    )
+            })
     }
 
     pub fn drain_trivia<F: FnMut(Trivia)>(&mut self, mut callback: F) {
