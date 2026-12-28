@@ -97,7 +97,8 @@
           cd ${./.}
           find . -name '*.nix' \
             -not -path './src/alejandra/tests/cases/*' \
-            -not -path './src/alejandra_cli/tests/inputs/*' \
+            -not -path './src/alejandra_cli/tests/inputs*/*' \
+            -not -path './src/alejandra_lint/tests/cases/*' \
             -not -path './src/alejandra_cli/tests/gitignore/*' \
             -not -path '*/node_modules/*' \
             -print0 \

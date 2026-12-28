@@ -28,7 +28,7 @@ if [ "${COVERAGE_UPLOAD:-1}" = "0" ]; then
   exit 0
 fi
 
-mode=head
+mode='head'
 if_token=0
 for arg in "$@"; do
   case "$arg" in

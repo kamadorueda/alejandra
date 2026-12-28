@@ -63,8 +63,14 @@ expect() { # NAME COUNT_OF_cargo COUNT_OF_node
 
 run
 expect "main, clean: measures and uploads" 1 1
-grep -q -- "--branch main" "$STUBLOG" || { echo "FAIL branch"; failures=$((failures + 1)); }
-grep -q -- "--commit $(git rev-parse HEAD)" "$STUBLOG" || { echo "FAIL commit"; failures=$((failures + 1)); }
+grep -q -- "--branch main" "$STUBLOG" || {
+  echo "FAIL branch"
+  failures=$((failures + 1))
+}
+grep -q -- "--commit $(git rev-parse HEAD)" "$STUBLOG" || {
+  echo "FAIL commit"
+  failures=$((failures + 1))
+}
 
 UPLOADED=$(git rev-parse HEAD) run
 expect "main, already uploaded: measures, no upload" 1 0
@@ -75,7 +81,7 @@ expect "--if-token, already uploaded: does nothing" 0 0
 COVERAGE_UPLOAD=0 run
 expect "COVERAGE_UPLOAD=0: does nothing" 0 0
 
-COVERAGE_TOKEN= run --if-token
+COVERAGE_TOKEN='' run --if-token
 expect "--if-token without a token: does nothing" 0 0
 
 git checkout -q -b feature
@@ -95,12 +101,18 @@ git -C "$tmp/origin" commit -q --allow-empty -m "second"
 run --main
 expect "--main: measures origin/main in a worktree and uploads" 1 1
 grep -q -- "--commit $(git -C "$tmp/origin" rev-parse HEAD)" "$STUBLOG" \
-  || { echo "FAIL --main commit"; failures=$((failures + 1)); }
+  || {
+    echo "FAIL --main commit"
+    failures=$((failures + 1))
+  }
 
 UPLOADED=$(git -C "$tmp/origin" rev-parse HEAD) run --main
 expect "--main, already uploaded: does nothing" 0 0
 
 [ -z "$(git worktree list | sed 1d)" ] \
-  || { echo "FAIL worktree left behind"; failures=$((failures + 1)); }
+  || {
+    echo "FAIL worktree left behind"
+    failures=$((failures + 1))
+  }
 
 [ "$failures" = 0 ] || exit 1

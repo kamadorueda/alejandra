@@ -59,7 +59,8 @@ step "nix files formatted"
 cargo build --release --package alejandra_cli
 git ls-files -z '*.nix' \
   ':!:src/alejandra/tests/cases/' \
-  ':!:src/alejandra_cli/tests/inputs/' \
+  ':!:src/alejandra_cli/tests/inputs*' \
+  ':!:src/alejandra_lint/tests/cases/' \
   ':!:src/alejandra_cli/tests/gitignore/' \
   | xargs -0 "$bin" --check --quiet
 
