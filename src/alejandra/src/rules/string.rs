@@ -226,6 +226,23 @@ pub(crate) fn rule(
                         ));
                     }
                 }
+                // Code inside `${}` hangs from the line that holds the `${`,
+                // not from the indentation level of the whole string
+                let unit_width = string_content_indent_unit(
+                    build_ctx.config.indentation,
+                )
+                .len();
+                let line_column = if lines.len() > 1 {
+                    unit_width * build_ctx.indentation
+                        + (line.len() - line.trim_start_matches(' ').len())
+                } else {
+                    0
+                };
+                let hang = usize::max(
+                    1,
+                    (line_column / unit_width)
+                        .saturating_sub(build_ctx.indentation),
+                );
                 for (index, portion) in portions.iter().enumerate() {
                     steps.push(crate::builder::Step::Token(
                         rnix::SyntaxKind::TOKEN_STRING_CONTENT,
@@ -233,11 +250,15 @@ pub(crate) fn rule(
                     ));
 
                     if index + 1 != portions.len() {
-                        steps.push(crate::builder::Step::Indent);
+                        for _ in 0..hang {
+                            steps.push(crate::builder::Step::Indent);
+                        }
                         steps.push(crate::builder::Step::FormatWider(
                             interpolations.next().unwrap().clone(),
                         ));
-                        steps.push(crate::builder::Step::Dedent);
+                        for _ in 0..hang {
+                            steps.push(crate::builder::Step::Dedent);
+                        }
                     }
                 }
             }
